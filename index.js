@@ -6,7 +6,7 @@ import { definePluginEntry } from 'openclaw/plugin-sdk/plugin-entry';
 import { House } from './src/house.js';
 import { OpenHouse } from './src/open-house.js';
 import { INSTRUCTIONS, PROMPT_ONLY } from './src/prompt.js';
-import { addCaveat, isPlainQuestion, parseSession, personFor, readersOf } from './src/chat.js';
+import { addCaveat, isPlainQuestion, yesOrNo, parseSession, personFor, readersOf } from './src/chat.js';
 import { parseWhen } from './src/when.js';
 import { registerPage } from './src/page.js';
 
@@ -81,10 +81,18 @@ export default definePluginEntry({
 
     // When a tool ran, its own words are the reply. Small models say "added it" even when the tool refused.
     // This hook runs for every channel. A reply split in parts is replaced once and the rest dropped.
-    api.on('message_sending', (event, ctx) => {
+    api.on('message_sending', async (event, ctx) => {
       if (!ctx.sessionKey) return undefined; // Hush's own messages: invitations, reminders, the reveal
       const t = said.get(ctx.sessionKey);
       if (!t) {
+        // The small model sometimes chats back to "ok sure" without recording it, so a clear yes or no is recorded here.
+        const readers = readersOf(config, ctx.sessionKey); const coming = yesOrNo(asked.get(ctx.sessionKey));
+        if (readers.length === 1 && coming !== undefined && open().offers(readers[0], readers, now()).answer) {
+          const result = open().answer(readers[0], readers, { coming }, now());
+          said.set(ctx.sessionKey, { texts: [result.text], sent: true });
+          await flush();
+          return { content: result.text };
+        }
         if (claims(event.content ?? '')) return { content: "I haven't saved anything. Could you say that again, with what, who and when?" };
         return { content: addCaveat(event.content ?? '') };
       }

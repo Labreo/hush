@@ -80,7 +80,7 @@ export class House {
       const hidden = s.keepFrom.map((p) => this.name(p)).join(' and ');
       return ['', `SURPRISE for ${hidden}: ${s.title}. ${this.rule(s)}`, `- When: ${this.span(s)}`, `- Organiser: ${this.name(s.by)}`,
         `- Who is coming: ${said(true)}`, `- No answer yet: ${said(undefined)}`, `- Can't come: ${said(false)}`, `- ${hidden} finds out: ${this.when(s.reveal)}`,
-        ...(audience.length === 1 && s.crew.includes(audience[0]) && s.coming[audience[0]] === undefined ? [`- Waiting for ${this.name(audience[0])} to say whether they can come`] : [])];
+        ...(audience.length === 1 && s.crew.includes(audience[0]) && s.coming[audience[0]] === undefined ? [`- You asked ${this.name(audience[0])} "Can you come?" and have no answer yet. If the message says yes or no in any words ("yes", "I'll be there", "sorry, I can't"), call hush_answer first.`] : [])];
     });
     out.splice(3, 0, ...top);
     return out.join('\n');

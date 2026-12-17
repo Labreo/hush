@@ -1,0 +1,9 @@
+ok    I'll be there -> Thanks. I told Ravi you are coming.
+ok    Yes I can come! -> Thanks. I told Ravi you are coming.
+ok    Count me in -> Thanks. I told Ravi you are coming.
+ok    yes -> Thanks. I told Ravi you are coming.
+ok    ok sure -> Thanks. I told Ravi you are coming.
+ok    Sorry, I can't make it -> Thanks. I told Ravi you can't come.
+ok    no, I have an exam -> Thanks. I told Ravi you can't come.
+ok    not free that day -> Thanks. I told Ravi you can't come.
+8 of 8 recorded correctly

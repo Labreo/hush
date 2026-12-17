@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEAVES_OUT, addCaveat, isPlainQuestion, readersOf, personFor } from '../src/chat.js';
+import { LEAVES_OUT, addCaveat, isPlainQuestion, yesOrNo, readersOf, personFor } from '../src/chat.js';
 
 const config = {
   people: [{ id: 'asha', name: 'Asha', accounts: ['telegram:111'] }, { id: 'ravi', name: 'Ravi' }],
@@ -33,4 +33,10 @@ test('"no plans listed" always gets the caveat, ordinary answers never do', () =
   for (const s of ['I see no specific plans listed for that date.', 'I do not see any plans scheduled for the 24th.', 'There is nothing planned on Friday.']) assert.ok(addCaveat(s).endsWith(LEAVES_OUT), s);
   for (const s of ['Lunch is at 1:00 PM.', 'The wifi password is mango-4821.', 'Dev has the job to fix the tap.']) assert.equal(addCaveat(s), s);
   assert.equal(addCaveat(addCaveat('No plans listed.')), addCaveat('No plans listed.'));
+});
+
+test('a short clear yes or no is read, anything mixed is left alone', () => {
+  for (const s of ['yes', 'ok sure', "I'll be there", 'Count me in', 'No problem, coming']) assert.equal(yesOrNo(s), true, s);
+  for (const s of ['no, I have an exam', 'not free that day', "Sorry, I can't make it", 'Sorry I’m busy']) assert.equal(yesOrNo(s), false, s);
+  for (const s of ['yes but only after 8', 'ok what do I bring?', 'maybe', 'not sure', 'Add milk', 'I paid 1800 for the lights']) assert.equal(yesOrNo(s), undefined, s);
 });

@@ -18,6 +18,14 @@ export function isPlainQuestion(text = '') {
   return /\?$/.test(t) && /^(so |and |ok,? |hey |hush,? )*(is|are|am|was|what|what's|who|who's|when|where|how|does|did|do|which|why|has|have|any)\b/i.test(t) && !/\b(add|note|put|book|remind|please)\b/i.test(t);
 }
 
+// A short, clear yes or no to an invitation. Anything longer or mixed is left to the model.
+export function yesOrNo(text = '') {
+  const t = text.trim().toLowerCase().replace(/’/g, "'");
+  if (/\?/.test(t) || t.split(/\s+/).length > 8 || /\b(but|unless|maybe|might|depends|if|not sure|don't know)\b/.test(t)) return undefined;
+  if (/\b(can't|cannot|can not|won't|not free|not able|not coming|unable|busy)\b/.test(t) || /^(no|nope|nah)\b(?! (problem|worries))/.test(t)) return false;
+  return /^(yes|yep|yeah|yup|ok|okay|sure|of course|definitely|no problem|no worries|count me in|i'm in|i'll (be there|come)|i can come|i'm coming|coming)\b/.test(t) ? true : undefined;
+}
+
 // "I see no plans for the 24th" is true of the list but sounds like a denial, so it always gets this added.
 export const LEAVES_OUT = 'My list can leave things out, so ask them to be sure.';
 export function addCaveat(text = '') {
