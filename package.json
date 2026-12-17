@@ -1,0 +1,10 @@
+{
+  "name": "openclaw-hush",
+  "version": "0.1.0",
+  "description": "A shared OpenClaw assistant that plans a surprise without being able to spoil it.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=22" },
+  "openclaw": { "extensions": ["./index.js"], "compat": { "pluginApi": ">=2026.5.12", "minGatewayVersion": "2026.5.12" } }
+}
