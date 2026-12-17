@@ -29,7 +29,7 @@ export default definePluginEntry({
     const file = join(dir, 'house.json');
     const fields = { people: config.people.map(({ id, name }) => ({ id, name })), timeZone: config.timeZone, currency: config.currency };
     // OpenClaw loads a plugin more than once (hooks, tools), so there is one shared copy per process.
-    const shared = (globalThis[Symbol.for('openclaw-hush')] ??= { house: undefined, clockShift: 0, asked: new Map(), said: new Map(), retried: new Set(), runs: new Map(), lastId: 0, log: [], deliverers: { hush: () => {} } });
+    const shared = (globalThis[Symbol.for('openclaw-hush')] ??= { house: undefined, clockShift: 0, asked: new Map(), said: new Map(), retried: new Set(), runs: new Map(), lastId: 0, resets: 0, log: [], deliverers: { hush: () => {} } });
     const { asked, said, retried, deliverers } = shared; // asked: what the person just wrote; said: what the tools said this turn
     const open = () => {
       if (shared.house) return shared.house;

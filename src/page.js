@@ -21,7 +21,7 @@ export function registerPage(api, config, hush) {
     const address = group ? `${CHANNEL}:group:${chat}` : `${CHANNEL}:${chat}`;
     const body = group ? `${person.name}: ${text}` : text;
     const ctxPayload = core.channel.turn.buildContext({
-      channel: CHANNEL, accountId: route.accountId, messageId: `${chat}-${log.filter((m) => m.chat === chat && m.from !== 'hush').length}`, timestamp: hush.now(), from: address,
+      channel: CHANNEL, accountId: route.accountId, messageId: `${chat}-${hush.shared.resets}-${log.filter((m) => m.chat === chat && m.from !== 'hush').length}`, timestamp: hush.now(), from: address,
       sender: { id: from, name: person.name },
       conversation: { kind: peer.kind, id: chat, label: group ? chat : person.name, routePeer: peer },
       route: { agentId: route.agentId, accountId: route.accountId, routeSessionKey: route.sessionKey },
@@ -63,7 +63,7 @@ export function registerPage(api, config, hush) {
         const b = await body(req);
         if (url.pathname === '/hush/say') { const replies = await say(b.from, b.chat ?? b.from, b.text); return replies ? send(res, 200, { replies }) : send(res, 400, { error: 'Who is writing, and where?' }); }
         if (url.pathname === '/hush/clock') { await hush.moveClock(Date.parse(b.now)); return send(res, 200, { now: hush.now() }); }
-        if (url.pathname === '/hush/reset') { log.length = 0; await hush.reset(b.now ? Date.parse(b.now) : undefined, b.house); return send(res, 200, { ok: true }); }
+        if (url.pathname === '/hush/reset') { log.length = 0; hush.shared.resets += 1; await hush.reset(b.now ? Date.parse(b.now) : undefined, b.house); return send(res, 200, { ok: true }); }
         return send(res, 404, { error: 'Not found' });
       } catch (err) { api.logger.warn(`hush page: ${err.stack ?? err}`); return send(res, 500, { error: String(err.message ?? err) }); }
     },
