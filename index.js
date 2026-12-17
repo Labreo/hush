@@ -6,7 +6,7 @@ import { definePluginEntry } from 'openclaw/plugin-sdk/plugin-entry';
 import { House } from './src/house.js';
 import { OpenHouse } from './src/open-house.js';
 import { INSTRUCTIONS, PROMPT_ONLY } from './src/prompt.js';
-import { addCaveat, isPlainQuestion, yesOrNo, parseSession, personFor, readersOf } from './src/chat.js';
+import { addCaveat, isPlainQuestion, sessionFor, yesOrNo, parseSession, personFor, readersOf } from './src/chat.js';
 import { parseWhen } from './src/when.js';
 import { registerPage } from './src/page.js';
 
@@ -29,8 +29,8 @@ export default definePluginEntry({
     const file = join(dir, 'house.json');
     const fields = { people: config.people.map(({ id, name }) => ({ id, name })), timeZone: config.timeZone, currency: config.currency };
     // OpenClaw loads a plugin more than once (hooks, tools), so there is one shared copy per process.
-    const shared = (globalThis[Symbol.for('openclaw-hush')] ??= { house: undefined, clockShift: 0, asked: new Map(), said: new Map(), retried: new Set(), runs: new Map(), lastId: 0, resets: 0, log: [], given: {}, deliverers: { hush: () => {} } });
-    const { asked, said, retried, deliverers } = shared; // asked: what the person just wrote; said: what the tools said this turn
+    const shared = (globalThis[Symbol.for('openclaw-hush')] ??= { house: undefined, clockShift: 0, asked: new Map(), said: new Map(), retried: new Set(), runs: new Map(), own: new Set(), lastId: 0, resets: 0, log: [], given: {}, deliverers: { hush: () => {} } });
+    const { asked, said, retried, own, deliverers } = shared; // asked: what the person just wrote; said: what the tools said this turn
     const open = () => {
       if (shared.house) return shared.house;
       shared.house = new Kind(fields);
@@ -54,14 +54,21 @@ export default definePluginEntry({
         try {
           if (deliverers[channel]) await deliverers[channel](m.to, m.text);
           else {
-            const { sendMessage } = await import('openclaw/plugin-sdk/outbound-runtime').catch(() => ({}));
-            if (!sendMessage) throw new Error(`no way to send on ${channel}`);
-            await sendMessage({ cfg: api.runtime.config.current(), channel, to, content: m.text });
+            const { sendDurableMessageBatch } = await import('openclaw/plugin-sdk/channel-message-runtime');
+            own.add(`${channel}|${to}|${m.text}`);
+            const r = await sendDurableMessageBatch({ cfg: api.runtime.config.current(), channel, to, payloads: [{ text: m.text }] });
+            if (r.status !== 'sent') throw new Error(`${r.status} ${r.error?.message ?? r.reason ?? ''}`);
           }
         } catch (err) { api.logger.warn(`hush: could not send to ${m.to} on ${channel}: ${err.message}`); }
       }
       save();
     };
+
+    // Live previews show the model's draft and tool names before Hush can check them, so they must be off.
+    for (const channel of new Set(config.people.flatMap((p) => (p.accounts ?? []).map((a) => a.split(':')[0])))) {
+      const s = api.config?.channels?.[channel]?.streaming;
+      if ((s?.mode ?? s) !== 'off') api.logger.warn(`hush: set channels.${channel}.streaming.mode to "off". Live previews skip Hush's checks on replies.`);
+    }
 
     // ---- what the model is given, every turn ----
     api.on('before_prompt_build', (event, ctx) => {
@@ -82,14 +89,16 @@ export default definePluginEntry({
     // When a tool ran, its own words are the reply. Small models say "added it" even when the tool refused.
     // This hook runs for every channel. A reply split in parts is replaced once and the rest dropped.
     api.on('message_sending', async (event, ctx) => {
-      if (!ctx.sessionKey) return undefined; // Hush's own messages: invitations, reminders, the reveal
-      const t = said.get(ctx.sessionKey);
+      if (own.delete(`${ctx.channelId}|${event.to}|${event.content}`)) return undefined; // Hush's own messages: invitations, reminders, the reveal
+      const key = ctx.sessionKey ?? sessionFor([...shared.runs.keys()], ctx.channelId, ctx.conversationId ?? event.to);
+      if (!key) return undefined;
+      const t = said.get(key);
       if (!t) {
         // The small model sometimes chats back to "ok sure" without recording it, so a clear yes or no is recorded here.
-        const readers = readersOf(config, ctx.sessionKey); const coming = yesOrNo(asked.get(ctx.sessionKey));
+        const readers = readersOf(config, key); const coming = yesOrNo(asked.get(key));
         if (readers.length === 1 && coming !== undefined && open().offers(readers[0], readers, now()).answer) {
           const result = open().answer(readers[0], readers, { coming }, now());
-          said.set(ctx.sessionKey, { texts: [result.text], sent: true });
+          said.set(key, { texts: [result.text], sent: true });
           await flush();
           return { content: result.text };
         }

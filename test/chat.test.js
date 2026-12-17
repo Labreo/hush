@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEAVES_OUT, addCaveat, isPlainQuestion, yesOrNo, readersOf, personFor } from '../src/chat.js';
+import { LEAVES_OUT, addCaveat, isPlainQuestion, sessionFor, yesOrNo, readersOf, personFor } from '../src/chat.js';
 
 const config = {
   people: [{ id: 'asha', name: 'Asha', accounts: ['telegram:111'] }, { id: 'ravi', name: 'Ravi' }],
@@ -39,4 +39,12 @@ test('a short clear yes or no is read, anything mixed is left alone', () => {
   for (const s of ['yes', 'ok sure', "I'll be there", 'Count me in', 'No problem, coming']) assert.equal(yesOrNo(s), true, s);
   for (const s of ['no, I have an exam', 'not free that day', "Sorry, I can't make it", 'Sorry I’m busy']) assert.equal(yesOrNo(s), false, s);
   for (const s of ['yes but only after 8', 'ok what do I bring?', 'maybe', 'not sure', 'Add milk', 'I paid 1800 for the lights']) assert.equal(yesOrNo(s), undefined, s);
+});
+
+test('a chat is found from its channel and id, and never from another channel', () => {
+  const keys = ['agent:main:telegram:direct:1002', 'agent:main:telegram:group:-100555', 'agent:main:hush:direct:ravi'];
+  assert.equal(sessionFor(keys, 'telegram', '1002'), keys[0]);
+  assert.equal(sessionFor(keys, 'telegram', 'telegram:-100555'), keys[1]);
+  assert.equal(sessionFor(keys, 'whatsapp', '1002'), undefined);
+  assert.equal(sessionFor(keys, 'telegram', undefined), undefined);
 });

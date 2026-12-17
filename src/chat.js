@@ -6,6 +6,12 @@ export function parseSession(sessionKey = '') {
   return m ? { channel: m[1], kind: m[2], id: m[3] } : undefined;
 }
 
+// Telegram's send hook gives the channel and the chat id, but no session key. The newest matching chat is the one.
+export function sessionFor(keys, channel, id) {
+  const want = String(id ?? '').replace(`${channel}:`, '').toLowerCase();
+  return want ? keys.filter((k) => { const c = parseSession(k); return c?.channel === channel && c.id.toLowerCase() === want; }).at(-1) : undefined;
+}
+
 export function personFor(config, channel, senderId) {
   if (!channel || !senderId) return undefined;
   const account = `${channel}:${senderId}`.toLowerCase();

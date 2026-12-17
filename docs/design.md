@@ -8,6 +8,12 @@ This replaces "there's something I can't tell you until the 24th" from the first
 
 **Who can see an item.** An item in a surprise is visible only to the people in on it, until its reveal time. A reply in a group is written for everyone in the group, so it uses only what all of them may see. Unknown sender or chat: nothing.
 
+**Who hides what.** What a helper adds in a private chat is kept from the person by default, because forgetting to say "keep it secret" must not spoil anything. To open it, the helper says "everyone can see it". The code looks for those words in the person's own message, so the model can't decide it alone.
+
+**The tool's words are the reply.** The small model says "added it" even when a tool refused. So when a tool ran, its own text is sent instead of the model's. When no tool ran but the reply claims something was saved, Hush asks the model once more, then says "I haven't saved anything."
+
+**Only useful tools are offered.** `hush_answer` exists only while that person has an open invitation, `hush_take_job` only when a job is free. A plain question can't change anything.
+
 **Clues outside the fact itself**
 
 | Clue | What Hush does |
@@ -16,6 +22,8 @@ This replaces "there's something I can't tell you until the 24th" from the first
 | Gap in numbering | Numbers are made per reader |
 | Spending total | The total covers what the reader can see, and always says so |
 | "Is Meera free on Thursday?" | Always "nothing I can show you, ask Meera", never "she's free" |
+| "I see no plans for the 24th" | True of the list, but sounds like a denial. Code adds "My list can leave things out, so ask them to be sure." |
+| Message ids | Counted per chat, so they don't show that others are busy |
 | Asking in the family group | The group's view is used, whoever asks |
 
 **What can't be kept secret.** Anything about health, safety or debts (word check, imperfect), and spending from shared money. Every surprise needs a reveal time, 60 days away at most.
