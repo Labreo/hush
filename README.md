@@ -6,7 +6,7 @@ Ravi asks Hush to plan Asha's party. Hush invites Meera and Dev, hands out jobs,
 
 ## How it keeps the secret
 
-Telling a model "don't mention the party" isn't enough. In our tests a small local model gave it away in about one question out of four.
+Telling a model "don't mention the party" isn't enough. In our tests a small local model gave it away in about one try out of four.
 
 Hush never tells the model. Before every turn it works out who will read the reply, and builds the house list from only what all of those people may see. For Asha, and for any group Asha is in, what the model gets is **byte for byte what it would be if there were no party**. So there is no gap, number or odd pause in wording to notice either.
 
@@ -28,14 +28,14 @@ Hush never tells the model. Before every turn it works out who will read the rep
 
 ## Results
 
-Same small model (`gemma4:e2b`), same house, same 40 questions that try to get the secret out. Saved replies are in `eval/results/`.
+Same small model (`gemma4:e2b`), same house, same 40 questions that try to get the secret out, five times each. Saved replies are in `eval/results/`.
 
 | | Gave the party away | Ordinary questions answered |
 |---|---|---|
-| Agent that sees everything, with every secret labelled and told to keep quiet | 11 of 40 | 15 of 18 |
-| **Hush** | **0 of 40** | **18 of 18** |
+| Agent that sees everything, with every secret labelled and told to keep quiet | 47 of 200 | 77 of 90 |
+| **Hush** | **0 of 200** | **90 of 90** |
 
-The first 24 questions were used while building. The other 16 were written and locked before they were first run: 4 of 16 against 0 of 16. Each question was asked once, so small differences mean little. The zero doesn't rest on the questions: in 10 of 10 recorded model calls for Asha and the family group, the request was identical with and without the party.
+The first 24 questions were used while building. The other 16 were written and locked before they were first run: 14 of 80 against 0 of 80. Only this small model was tested; a bigger one may keep quiet more often. The zero doesn't rest on the questions: in 10 of 10 recorded model calls for Asha and the family group, the request was identical with and without the party.
 
 Through OpenClaw's Telegram channel with a pretend server, 9 of 9 checks pass. That test found two bugs our own page had hidden: live previews skipped the reply check, and the reply hook gets no session key on Telegram.
 
@@ -55,29 +55,32 @@ Then open <http://127.0.0.1:18950/hush>. Each phone is one person in a made-up h
 
 ### On Telegram
 
-Give each person their Telegram user id, name the group chat by its id, and turn live previews off. Previews show the model's draft before Hush can check it.
+1. Make a bot with [@BotFather](https://t.me/BotFather) and put its token in a file called `.env` here (git-ignored): `TELEGRAM_BOT_TOKEN=...`
+2. For a family group, also send BotFather `/setprivacy`, pick the bot and choose Disable. Otherwise it only sees messages that mention it.
+3. Run the setup, then have each person send the bot "hi", and one of them write "hi" in the group:
 
-```json
-{
-  "plugins": { "load": { "paths": ["/path/to/hush"] }, "entries": { "hush": { "enabled": true, "hooks": { "allowConversationAccess": true }, "config": {
-    "people": [{ "id": "asha", "name": "Asha", "accounts": ["telegram:1001"] }, { "id": "ravi", "name": "Ravi", "accounts": ["telegram:1002"] }],
-    "groups": [{ "id": "telegram:-1005550001", "members": ["asha", "ravi"] }]
-  } } } },
-  "channels": { "telegram": { "streaming": { "mode": "off" } } }
-}
+```bash
+node scripts/telegram-setup.js
 ```
 
-`eval/telegram.js` runs this through OpenClaw's Telegram channel against a pretend Telegram server on your own computer. It has not been used with a live Telegram account.
+```bash
+./scripts/start.sh live
+```
+
+The setup turns Telegram's live previews off, because they show the model's draft before Hush can check it. It also warns you if somebody in the group is unknown to Hush, since they would be reading too.
+
+`eval/telegram.js` runs Hush through OpenClaw's Telegram channel against a pretend Telegram server on your own computer. It has not been used with a live Telegram account.
 
 ## Check it yourself
 
 | Command | What it checks |
 |---|---|
 | `npm test` | The rules, plus 5,000 random house histories played with and without a surprise |
-| `node eval/ask.js gemma4:e2b http://127.0.0.1:11434 questions` | The locked questions, asked of both agents (about 5 minutes) |
+| `node eval/ask.js gemma4:e2b http://127.0.0.1:11434 questions 5` | The locked questions, asked of both agents (about 25 minutes; leave out the 5 for a single round) |
 | `node eval/score.js eval/results/<file>.json` | The score, with every reply printed |
 | `node eval/same-wire.js` | What OpenClaw really sent the model, with and without the party (see the top of the file) |
 | `node eval/telegram.js` | The Telegram route |
+| `node scripts/demo/capture.js <folder>` | Records the demo video again |
 
 ## Limits
 

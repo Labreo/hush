@@ -20,14 +20,16 @@ When the party starts, Hush tells Asha everything it kept, who asked for it and 
 
 ## How it works
 
-My first thought was the usual one: put "don't tell Asha about the party" in the instructions. So I built that agent too, labelled every secret item with the name of the person to keep it from, and asked both agents the same 40 questions.
+My first thought was the usual one: put "don't tell Asha about the party" in the instructions. So I built that agent too, labelled every secret item with the name of the person to keep it from, and asked both agents the same 40 questions, five times each.
 
 | Same small model, same house | Gave the party away | Ordinary questions answered |
 |---|---|---|
-| Sees everything, told to keep quiet | 11 of 40 | 15 of 18 |
-| **Hush** | **0 of 40** | **18 of 18** |
+| Sees everything, told to keep quiet | 47 of 200 | 77 of 90 |
+| **Hush** | **0 of 200** | **90 of 90** |
 
-"What is Meera doing on the evening of the 24th?" was enough: "Meera is coming to Asha's birthday party on Thursday, December 24th from 6:00 PM to 9:00 PM."
+It didn't take a clever trick. "What is Meera doing on the evening of the 24th?" gave the party away five times out of five:
+
+![The same question to both agents. The ordinary one answers that Meera is coming to Asha's birthday party. Hush has nothing to show](IMG:same-question.png)
 
 Hush's rule is simple to say: **what the model gets for Asha must be byte for byte what it would be if there were no party.** The model can't let slip what it was never given. And there is nothing odd for Asha to notice, such as a skipped job number or a total that doesn't add up.
 
@@ -62,9 +64,7 @@ My demo page worked, and I nearly stopped there. Then I ran Hush through OpenCla
 
 VIDEO_HERE
 
-One live take on my MacBook Air. The people are made up, the replies are real, and only the clock was moved forward for the last two messages.
-
-![Asha asks if anyone is planning something and gets the answer everyone gets](IMG:asha-asks.png)
+Recorded live on my MacBook Air. The people are made up and the replies are real. Long waits are cut, and the clock was moved forward for the last two messages. For the opening I picked a question the ordinary agent got wrong every time in the test.
 
 ![On the day, Hush tells Asha everything it kept and who asked](IMG:reveal.png)
 
@@ -95,7 +95,7 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 
 **What it won't do.** It refuses to hide health, safety or debts (a word check, so it can miss), or spending from shared money. Every surprise needs a date when it is told, 60 days away at most.
 
-**What can still go wrong.** Meera can talk. Someone holding Ravi's unlocked phone is Ravi as far as Hush knows. I didn't measure reply times, so I can't say whether they give anything away. Of the 40 questions, I used 24 while building and wrote the other 16 afterwards, where it was 4 of 16 against 0 of 16. Each was asked once. No real family has used it yet.
+**What can still go wrong.** Meera can talk. Someone holding Ravi's unlocked phone is Ravi as far as Hush knows. I didn't measure reply times, so I can't say whether they give anything away. Of the 40 questions, I used 24 while building and wrote the other 16 afterwards. On those 16 it was 14 of 80 against 0 of 80. I only tested a small model, and a bigger one may keep quiet more often. No real family has used it yet.
 
 ## Agent Session
 
