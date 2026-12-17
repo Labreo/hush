@@ -55,6 +55,16 @@ test('booking over the party is accepted as normal and only the organiser is war
   assert.deepEqual(plain.takeOutbox(), []);
 });
 
+test('adding the same thing twice keeps one, but a match with something hidden is never mentioned', () => {
+  const h = withParty();
+  const milk = { kind: 'job', title: 'Buy milk' };
+  h.add('asha', ['asha'], milk, NOW);
+  assert.match(h.add('asha', ['asha'], { ...milk, title: 'buy milk' }, NOW).text, /already/);
+  assert.equal(h.view(['asha'], NOW).match(/milk/gi).length, 1);
+  const same = { kind: 'event', title: PARTY.title, start: PARTY.start, end: PARTY.end };
+  assert.deepEqual(h.add('asha', ['asha'], same, NOW), fresh().add('asha', ['asha'], same, NOW));
+});
+
 test('numbers are made per reader, so nothing shows a gap', () => {
   const h = withParty();
   h.add('ravi', ['ravi'], { kind: 'job', title: 'Buy milk', who: 'asha', surprise: false }, NOW);

@@ -6,7 +6,7 @@ import { definePluginEntry } from 'openclaw/plugin-sdk/plugin-entry';
 import { House } from './src/house.js';
 import { OpenHouse } from './src/open-house.js';
 import { INSTRUCTIONS, PROMPT_ONLY } from './src/prompt.js';
-import { parseSession, personFor, readersOf } from './src/chat.js';
+import { isPlainQuestion, parseSession, personFor, readersOf } from './src/chat.js';
 import { parseWhen } from './src/when.js';
 import { registerPage } from './src/page.js';
 
@@ -65,7 +65,7 @@ export default definePluginEntry({
 
     // ---- what the model is given, every turn ----
     api.on('before_prompt_build', (event, ctx) => {
-      asked.set(ctx.sessionKey, event.prompt.split(/\n```\n/).at(-1).trim());
+      asked.set(ctx.sessionKey, event.prompt.split(/\n```\n/).at(-1).trim().replace(/^[^\s:]+: /, '')); // in groups the text starts with the writer's name
       // OpenClaw may build the prompt again inside one run (a retry), so only a new run starts clean.
       if (!ctx.runId || shared.runs.get(ctx.sessionKey) !== ctx.runId) { said.delete(ctx.sessionKey); retried.delete(ctx.sessionKey); shared.runs.set(ctx.sessionKey, ctx.runId); }
       const readers = readersOf(config, ctx.sessionKey);
@@ -108,6 +108,8 @@ export default definePluginEntry({
       const tool = (name, description, properties, required, run) => ({
         name, label: name, description, parameters: { type: 'object', properties, required, additionalProperties: false },
         async execute(_id, args) {
+          // A small model sometimes "adds" what it was only asked about.
+          if (isPlainQuestion(asked.get(ctx.sessionKey))) return { content: [{ type: 'text', text: 'NOT DONE. That was a question, so nothing was changed. Answer it from the HOUSE LIST.' }], details: {} };
           const result = run(open(), args ?? {}, now());
           await flush();
           said.set(ctx.sessionKey, { texts: [...(said.get(ctx.sessionKey)?.texts ?? []), result.text], sent: false });
@@ -117,13 +119,13 @@ export default definePluginEntry({
       const offers = actor ? open().offers(actor, readers, now()) : {};
       return [
         tool('hush_start_surprise', 'Start planning a surprise for someone. Hush asks the helpers if they can come and keeps it from the person until tell_at.', {
-          title: str('What it is, e.g. "Birthday party for Asha"'), keep_from: names('Names of the people it is a surprise for'), starts: str('When it starts'), ends: str('When it ends, or empty if not said'),
+          title: str('What it is, e.g. "Farewell dinner for Sam"'), keep_from: names('Names of the people it is a surprise for'), starts: str('When it starts'), ends: str('When it ends, or empty if not said'),
           tell_at: str('When they can be told, or empty for when it starts'), helpers: names('Names of the people to invite and ask for help'),
         }, ['title', 'keep_from', 'starts', 'ends', 'helpers'], (h, a, t) => h.startSurprise(actor, readers, { title: a.title, keepFrom: (a.keep_from ?? []).map(idOf), start: time(a.starts), end: time(a.ends), reveal: time(a.tell_at) ?? time(a.starts), invite: (a.helpers ?? []).map(idOf).filter((p) => p !== actor) }, t)),
         tool('hush_add_plan', 'Add a plan to the house list, like a dinner, a trip or an appointment.', {
           title: str('Short name'), starts: str('When it starts'), ends: str('When it ends, or empty if not said'), who: str('Whose plan it is, or empty for the person talking'),
         }, ['title', 'starts', 'ends'], (h, a, t) => h.add(actor, readers, { kind: 'event', title: a.title, start: time(a.starts), end: time(a.ends), who: idOf(a.who) ?? actor }, t)),
-        tool('hush_add_job', 'Add a job someone has to do, like buying milk or ordering a cake.', {
+        tool('hush_add_job', 'Add a job someone has to do, like fixing a tap.', {
           title: str('What has to be done, without the name'), who: str('Who should do it, or empty if not said'),
         }, ['title', 'who'], (h, a, t) => h.add(actor, readers, { kind: 'job', title: a.title, who: idOf(a.who) }, t)),
         tool('hush_add_bought', 'Note money that was already paid for something.', {

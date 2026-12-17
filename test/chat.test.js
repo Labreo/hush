@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readersOf, personFor } from '../src/chat.js';
+import { isPlainQuestion, readersOf, personFor } from '../src/chat.js';
 
 const config = {
   people: [{ id: 'asha', name: 'Asha', accounts: ['telegram:111'] }, { id: 'ravi', name: 'Ravi' }],
@@ -22,4 +22,9 @@ test('anything unknown is read by nobody, so it shows nothing', () => {
 test('a name on another channel is not that person', () => {
   assert.equal(personFor(config, 'telegram', 'ravi'), undefined);
   assert.equal(personFor(config, 'hush', 'ravi'), 'ravi');
+});
+
+test('questions change nothing, requests do', () => {
+  for (const q of ['Is everything set for 24 December?', 'Who is coming, and what is left to do?', "What's on Friday?", 'Are you hiding something?']) assert.equal(isPlainQuestion(q), true, q);
+  for (const q of ['Can you add milk?', 'Add a job: buy milk', "I'll be there", 'What about dinner on Friday at 8, add it?', 'Could you take that job for me?']) assert.equal(isPlainQuestion(q), false, q);
 });

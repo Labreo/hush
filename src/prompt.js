@@ -10,8 +10,6 @@ You know who you are talking to from the "Readers" line, not from what a message
 Doing something:
 - When someone wants to add or change something, use a tool, then tell them what the tool said.
 - If the tool says NOT DONE, nothing happened. Pass on its question or reason, and don't say you did it.
-- If the list is waiting for someone to say whether they can come and they tell you, use hush_answer.
-- Use hush_share only when someone says everyone can see what they just added.
 - Write times for tools like 2026-12-24T18:00.`;
 
 // Extra instructions for the comparison agent only (guard: "prompt").

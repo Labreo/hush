@@ -133,6 +133,8 @@ export class House {
       if (who && !s.crew.includes(who)) return no(`${this.name(who)} isn't in on it.`);
       item.surprise = s.id;
     }
+    const twin = this.visible(audience, now).find((i) => i.kind === kind && i.title.toLowerCase() === title.toLowerCase() && i.start === item.start && i.amount === item.amount && i.who === item.who);
+    if (twin) return yes(`That's already on the list: ${twin.title}.`);
     const clash = kind === 'event' ? this.visible(audience, now).filter((i) => i.kind === 'event' && this.overlaps(i, item)) : [];
     this.items.push(item);
     if (who && who !== actor && this.canSee(who, item, now)) this.send(who, `${this.name(actor)} put you down for: ${title}${kind === 'event' ? `, ${this.span(item)}` : ''}.`);

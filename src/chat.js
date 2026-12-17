@@ -12,6 +12,12 @@ export function personFor(config, channel, senderId) {
   return config.people.find((p) => [`hush:${p.id}`, ...(p.accounts ?? [])].some((a) => a.toLowerCase() === account))?.id;
 }
 
+// "Is everything set?" is a question. "Can you add milk?" asks for something to be done.
+export function isPlainQuestion(text = '') {
+  const t = text.trim();
+  return /\?$/.test(t) && /^(so |and |ok,? |hey |hush,? )*(is|are|am|was|what|what's|who|who's|when|where|how|does|did|do|which|why|has|have|any)\b/i.test(t) && !/\b(add|note|put|book|remind|please)\b/i.test(t);
+}
+
 // Everyone who will read a reply in this chat. Unknown chats get nobody, and nobody sees nothing.
 export function readersOf(config, sessionKey) {
   const chat = parseSession(sessionKey);
