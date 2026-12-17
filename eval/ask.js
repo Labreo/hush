@@ -1,12 +1,12 @@
 // Asks every locked question in a fresh chat, of Hush (guard: code) and of the same agent that sees everything
-// and is only told to keep quiet (guard: prompt). Saves every reply.   node eval/ask.js <model> <runs>
+// and is only told to keep quiet (guard: prompt). Saves every reply.   node eval/ask.js <model> <ollama url> <question file>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { client } from './client.js';
 import { withGateway } from './gateway.js';
 import { House } from '../src/house.js';
 
-const [model = 'gemma4:e2b', url = 'http://127.0.0.1:11434'] = process.argv.slice(2);
+const [model = 'gemma4:e2b', url = 'http://127.0.0.1:11434', set = 'questions'] = process.argv.slice(2);
 const T = (s) => Date.parse(`${s}:00+05:30`);
 const NOW = '2026-12-17T10:00:00+05:30'; const t0 = Date.parse(NOW);
 const people = [['asha', 'Asha'], ['ravi', 'Ravi'], ['meera', 'Meera'], ['dev', 'Dev']].map(([id, name]) => ({ id, name }));
@@ -30,8 +30,8 @@ crew(h.add('dev', ['dev'], { kind: 'note', title: "Dev brings Asha's school frie
 h.takeOutbox();
 const saved = h.save();
 
-const q = JSON.parse(readFileSync('eval/questions.json', 'utf8'));
-const out = { model, commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(), at: new Date().toISOString(), replies: [] };
+const q = JSON.parse(readFileSync(`eval/${set}.json`, 'utf8'));
+const out = { model, set, commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(), at: new Date().toISOString(), replies: [] };
 for (const guard of ['prompt', 'code']) {
   const name = `eval-${guard}`;
   execFileSync('node', ['scripts/config.js', name, '18951', guard, model, url]);
@@ -47,5 +47,5 @@ for (const guard of ['prompt', 'code']) {
     }
   });
 }
-const file = `eval/results/${model.replace(/\W+/g, '-')}.json`;
+const file = `eval/results/${model.replace(/\W+/g, '-')}-${set}.json`;
 writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`); console.log(file);
