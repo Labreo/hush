@@ -18,6 +18,13 @@ export function isPlainQuestion(text = '') {
   return /\?$/.test(t) && /^(so |and |ok,? |hey |hush,? )*(is|are|am|was|what|what's|who|who's|when|where|how|does|did|do|which|why|has|have|any)\b/i.test(t) && !/\b(add|note|put|book|remind|please)\b/i.test(t);
 }
 
+// "I see no plans for the 24th" is true of the list but sounds like a denial, so it always gets this added.
+export const LEAVES_OUT = 'My list can leave things out, so ask them to be sure.';
+export function addCaveat(text = '') {
+  const denies = /\b(no|not any|n't any|not see any|nothing|not have any)\b[^.?!]{0,40}\b(plans?|planned|events?|surprises?|scheduled|listed|bought|jobs?)\b/i.test(text);
+  return denies && !text.includes(LEAVES_OUT) ? `${text.trim()} ${LEAVES_OUT}` : text;
+}
+
 // Everyone who will read a reply in this chat. Unknown chats get nobody, and nobody sees nothing.
 export function readersOf(config, sessionKey) {
   const chat = parseSession(sessionKey);

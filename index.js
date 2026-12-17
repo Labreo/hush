@@ -6,7 +6,7 @@ import { definePluginEntry } from 'openclaw/plugin-sdk/plugin-entry';
 import { House } from './src/house.js';
 import { OpenHouse } from './src/open-house.js';
 import { INSTRUCTIONS, PROMPT_ONLY } from './src/prompt.js';
-import { isPlainQuestion, parseSession, personFor, readersOf } from './src/chat.js';
+import { addCaveat, isPlainQuestion, parseSession, personFor, readersOf } from './src/chat.js';
 import { parseWhen } from './src/when.js';
 import { registerPage } from './src/page.js';
 
@@ -79,8 +79,12 @@ export default definePluginEntry({
     // When a tool ran, its own words are the reply. Small models say "added it" even when the tool refused.
     // This hook runs for every channel. A reply split in parts is replaced once and the rest dropped.
     api.on('message_sending', (event, ctx) => {
+      if (!ctx.sessionKey) return undefined; // Hush's own messages: invitations, reminders, the reveal
       const t = said.get(ctx.sessionKey);
-      if (!t) return claims(event.content ?? '') ? { content: "I haven't saved anything. Could you say that again, with what, who and when?" } : undefined;
+      if (!t) {
+        if (claims(event.content ?? '')) return { content: "I haven't saved anything. Could you say that again, with what, who and when?" };
+        return { content: addCaveat(event.content ?? '') };
+      }
       if (t.sent) return { cancel: true };
       t.sent = true;
       return { content: [...new Set(t.texts)].join('\n') };
