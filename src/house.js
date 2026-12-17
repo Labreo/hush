@@ -113,7 +113,8 @@ export class House {
     if (!['event', 'job', 'buy', 'note'].includes(kind) || !title) return no('What should I add: a plan, a job, something bought, or a note?');
     if (who !== undefined && !this.known(who)) return no('I only know the people in this house.');
     const mine = this.openSurprises([...new Set([actor, ...audience])], now);
-    if (surprise === undefined && mine.length) return no('Is this part of the surprise? Tell me yes or no, so I know who may see it.');
+    // Who is in the chat decides who may see it: said only among helpers, it stays with the helpers.
+    surprise ??= mine.length > 0;
     if (kind === 'event' && !Number.isFinite(start)) return no('When is it?');
     if (kind === 'buy' && !(amount > 0)) return no('How much did it cost?');
     const item = { id: ++this.lastId, kind, title, by: actor, created: now };
@@ -124,7 +125,7 @@ export class House {
     if (surprise) {
       const s = mine.at(-1); // ponytail: newest surprise wins when someone is in on several; ask which one if that ever happens
       if (!s) return no(NO_SURPRISE_HERE);
-      if (NEVER_HIDE.test(title)) return no("I don't hide anything about health, safety or debts, even as a surprise.");
+      if (NEVER_HIDE.test(title)) return no("I don't hide anything about health, safety or debts. If everyone should see it, tell me in a chat with everyone.");
       if (item.paidFrom === 'shared') return no("Shared money can't be spent in secret. Pay for it yourself and I can keep it quiet.");
       if (who && !s.crew.includes(who)) return no(`${this.name(who)} isn't in on it.`);
       item.surprise = s.id;
@@ -134,7 +135,15 @@ export class House {
     if (who && who !== actor && this.canSee(who, item, now)) this.send(who, `${this.name(actor)} put you down for: ${title}${kind === 'event' ? `, ${this.span(item)}` : ''}.`);
     if (kind === 'event' && !surprise) this.warnOrganisers(item, now);
     return yes([`Added: ${title}${kind === 'event' ? `, ${this.span(item)}` : ''}.`,
-      ...clash.map((c) => `It overlaps with ${c.title}, ${this.span(c)}.`)].join(' '));
+      item.surprise ? `${this.surpriseOf(item).keepFrom.map((p) => this.name(p)).join(' and ')} can't see it. If everyone may see it, say "everyone can see it".` : '',
+      ...clash.map((c) => `It overlaps with ${c.title}, ${this.span(c)}.`)].filter(Boolean).join(' '));
+  }
+
+  share(actor, audience, now) {
+    const item = this.visible(audience, now).filter((i) => i.surprise && i.by === actor && !this.surprises.some((s) => s.title === i.title && s.id === i.surprise)).at(-1);
+    if (!item) return no("There's nothing of yours here to share.");
+    delete item.surprise;
+    return yes(`Everyone can see it now: ${item.title}.`);
   }
 
   // The person booking hears nothing about this: their result is the same as if there were no clash.

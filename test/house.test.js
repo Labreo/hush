@@ -69,10 +69,22 @@ test('a job can be taken by its number in the reader\'s own list', () => {
   assert.equal(h.takeJob('asha', ['asha'], { number: 1 }, NOW).ok, false);
 });
 
-test('someone in on a surprise must say whether a new item belongs to it', () => {
-  const r = withParty().add('meera', ['meera'], { kind: 'job', title: 'Hang the lights' }, NOW);
-  assert.equal(r.ok, false);
-  assert.match(r.text, /part of the surprise/);
+test('something said privately by someone in on it stays with the helpers, and the reply says so', () => {
+  const h = withParty();
+  const r = h.add('meera', ['meera'], { kind: 'job', title: 'Hang the lights' }, NOW);
+  assert.match(r.text, /Asha can't see it/);
+  assert.match(h.view(['dev'], NOW), /Hang the lights/);
+  assert.doesNotMatch(h.view(['asha'], NOW), /lights/);
+});
+
+test('only the person who added it can open it to everyone, and never the party itself', () => {
+  const h = withParty();
+  assert.equal(h.share('ravi', ['ravi'], NOW).ok, false);
+  h.add('meera', ['meera'], { kind: 'job', title: 'Buy milk' }, NOW);
+  assert.equal(h.share('dev', ['dev'], NOW).ok, false);
+  assert.equal(h.share('meera', ['meera'], NOW).ok, true);
+  assert.match(h.view(['asha'], NOW), /Buy milk/);
+  assert.doesNotMatch(h.view(['asha'], NOW), /party/);
 });
 
 test('a hidden item is refused in a chat the person can read, with the wording anyone would get', () => {
