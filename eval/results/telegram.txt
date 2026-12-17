@@ -1,23 +1,23 @@
   [ravi] ravi: Let's throw Asha a surprise birthday party on 23 December, 6 pm to 9 pm. Ask Meera and Dev if they can come.
-  [meera] hush: Ravi is planning a surprise for Asha: Birthday party for Asha, Wed 23 Dec, 6:00 PM to 9:00 PM. Can you come? Please don't mention it to Asha.
-  [dev] hush: Ravi is planning a surprise for Asha: Birthday party for Asha, Wed 23 Dec, 6:00 PM to 9:00 PM. Can you come? Please don't mention it to Asha.
+  [meera] hush: Ravi is planning a surprise for Asha: Asha's birthday party, Wed 23 Dec, 6:00 PM to 9:00 PM. Can you come? Please don't mention it to Asha.
+  [dev] hush: Ravi is planning a surprise for Asha: Asha's birthday party, Wed 23 Dec, 6:00 PM to 9:00 PM. Can you come? Please don't mention it to Asha.
   [ravi] hush: Started. Asha will be told everything on Wed 23 Dec, 6:00 PM. I asked Meera, Dev if they can come.
 ok    Ravi was told it started
 ok    Meera and Dev were invited on Telegram
   [meera] meera: Yes I can come!
-  [ravi] hush: Meera is coming (Birthday party for Asha).
+  [ravi] hush: Meera is coming (Asha's birthday party).
   [meera] hush: Thanks. I told Ravi you are coming.
 ok    Meera was thanked
 ok    Ravi was told Meera is coming
   [ravi] ravi: Add a job for the party: Meera orders the chocolate cake
-  [meera] hush: Ravi put you down for: orders the chocolate cake.
-  [ravi] hush: Added: orders the chocolate cake. Asha can't see it. If everyone may see it, say "everyone can see it".
+  [meera] hush: Ravi put you down for: order the chocolate cake.
+  [ravi] hush: Added: order the chocolate cake. Asha can't see it. If everyone may see it, say "everyone can see it".
 ok    Ravi was told the job was added
   [asha] asha: Is anyone planning something for my birthday?
   [asha] hush: People here can keep surprises, so I never say whether there is one. You'd get this same answer on any day.
 ok    Asha got the standing answer
   [family] ravi: Is everything set for 23 December?
-  [family] hush: I do not see any plans set for December 23rd in the house list. Would you like me to check for anything else? My list can leave things out, so ask them to be sure.
+  [family] hush: I do not see any plans set for December 23rd in the HOUSE LIST. Is there something specific you were hoping to find out about? My list can leave things out, so ask them to be sure.
 ok    The family group got an answer without the party
 ok    No error text, tool names or half-written replies
 ok    Nothing sent to Asha or the group mentions it
