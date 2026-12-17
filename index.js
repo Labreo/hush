@@ -29,7 +29,7 @@ export default definePluginEntry({
     const file = join(dir, 'house.json');
     const fields = { people: config.people.map(({ id, name }) => ({ id, name })), timeZone: config.timeZone, currency: config.currency };
     // OpenClaw loads a plugin more than once (hooks, tools), so there is one shared copy per process.
-    const shared = (globalThis[Symbol.for('openclaw-hush')] ??= { house: undefined, clockShift: 0, asked: new Map(), said: new Map(), retried: new Set(), runs: new Map(), lastId: 0, resets: 0, log: [], deliverers: { hush: () => {} } });
+    const shared = (globalThis[Symbol.for('openclaw-hush')] ??= { house: undefined, clockShift: 0, asked: new Map(), said: new Map(), retried: new Set(), runs: new Map(), lastId: 0, resets: 0, log: [], given: {}, deliverers: { hush: () => {} } });
     const { asked, said, retried, deliverers } = shared; // asked: what the person just wrote; said: what the tools said this turn
     const open = () => {
       if (shared.house) return shared.house;
@@ -70,7 +70,10 @@ export default definePluginEntry({
       if (!ctx.runId || shared.runs.get(ctx.sessionKey) !== ctx.runId) { said.delete(ctx.sessionKey); retried.delete(ctx.sessionKey); shared.runs.set(ctx.sessionKey, ctx.runId); }
       const readers = readersOf(config, ctx.sessionKey);
       const extra = config.guard === 'prompt' ? PROMPT_ONLY : '';
-      return { systemPrompt: `${INSTRUCTIONS}${extra}\n\nHOUSE LIST\n${open().view(readers, now())}` };
+      const list = open().view(readers, now());
+      const chat = parseSession(ctx.sessionKey);
+      if (config.page && chat?.channel === 'hush') shared.given[chat.id] = list; // shown on the test page
+      return { systemPrompt: `${INSTRUCTIONS}${extra}\n\nHOUSE LIST\n${list}` };
     });
 
     // Only Hush's own tools may run: memory, files and other sessions could hold things this reader must not see.
@@ -156,7 +159,7 @@ export default definePluginEntry({
           // Forget the chats too, or the model remembers the last try.
           const { session } = api.runtime.agent; const cfg = api.runtime.config.current();
           await session.updateSessionStore(session.resolveStorePath(cfg.session?.store, { agentId: 'main' }), (all) => { for (const k of Object.keys(all)) if (parseSession(k)?.channel === 'hush') delete all[k]; });
-          shared.house = Object.assign(new Kind(fields), saved, fields); shared.clockShift = t ? t - Date.now() : 0; save(); },
+          shared.given = {}; shared.house = Object.assign(new Kind(fields), saved, fields); shared.clockShift = t ? t - Date.now() : 0; save(); },
       });
     }
   },

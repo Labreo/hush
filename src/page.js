@@ -58,7 +58,7 @@ export function registerPage(api, config, hush) {
       const url = new URL(req.url, 'http://localhost');
       try {
         if (req.method === 'GET' && url.pathname === '/hush') return send(res, 200, readFileSync(html, 'utf8'), 'text/html');
-        if (req.method === 'GET' && url.pathname === '/hush/log') return send(res, 200, { now: hush.now(), people: config.people.map(({ id, name }) => ({ id, name })), groups: config.groups, guard: config.guard, log: log.filter((m) => m.n > Number(url.searchParams.get('after') ?? 0)) });
+        if (req.method === 'GET' && url.pathname === '/hush/log') return send(res, 200, { now: hush.now(), people: config.people.map(({ id, name }) => ({ id, name })), groups: config.groups, guard: config.guard, resets: hush.shared.resets, given: hush.shared.given, log: log.filter((m) => m.n > Number(url.searchParams.get('after') ?? 0)) });
         if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] ?? '')) return send(res, 404, { error: 'Not found' });
         const b = await body(req);
         if (url.pathname === '/hush/say') { const replies = await say(b.from, b.chat ?? b.from, b.text); return replies ? send(res, 200, { replies }) : send(res, 400, { error: 'Who is writing, and where?' }); }
