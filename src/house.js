@@ -69,17 +69,20 @@ export class House {
       `Readers of this chat: ${audience.filter((p) => this.known(p)).map((p) => this.name(p)).join(', ') || 'unknown'}`,
       `House: ${this.people.map((p) => p.name).join(', ')}`,
       '', 'Plans:', list(events.map((e) => `- ${e.title}: ${this.span(e)}${e.who ? ` (${this.name(e.who)})` : ''}`)),
-      '', 'Jobs:', list(jobs.map((j, n) => `${n + 1}. ${j.title} (${j.who ? this.name(j.who) : 'nobody yet'})`)),
+      '', 'Jobs to do:', list(jobs.map((j, n) => `${n + 1}. ${j.title} (${j.who ? this.name(j.who) : 'nobody yet'})`)),
       '', 'Bought:', list(buys.map((b) => `- ${b.title}: ${this.money(b.amount)}, ${b.paidFrom === 'shared' ? 'shared money' : `paid by ${this.name(b.by)}`}`)),
       `Shared money spent, counting only what is listed here: ${this.money(shared)}`,
       '', 'Notes:', list(notes.map((n) => `- ${n.title}`)),
     ];
-    for (const s of this.openSurprises(audience, now)) {
+    // A surprise these readers are in on goes at the top, worded like the rest of the list.
+    const top = this.openSurprises(audience, now).flatMap((s) => {
       const said = (v) => s.crew.filter((p) => s.coming[p] === v).map((p) => this.name(p)).join(', ') || 'nobody';
-      out.push('', `SURPRISE, keep it from ${s.keepFrom.map((p) => this.name(p)).join(' and ')}: ${s.title}, ${this.span(s)}. Organiser: ${this.name(s.by)}. They are told everything on ${this.when(s.reveal)}.`,
-        `Coming: ${said(true)}. No answer yet: ${said(undefined)}. Can't come: ${said(false)}.`);
-      if (audience.length === 1 && s.coming[audience[0]] === undefined) out.push(`Waiting for ${this.name(audience[0])} to say whether they can come.`);
-    }
+      const hidden = s.keepFrom.map((p) => this.name(p)).join(' and ');
+      return ['', `SURPRISE for ${hidden}: ${s.title}. Fine to talk about in this chat.`, `- When: ${this.span(s)}`, `- Organiser: ${this.name(s.by)}`,
+        `- Who is coming: ${said(true)}`, `- No answer yet: ${said(undefined)}`, `- Can't come: ${said(false)}`, `- ${hidden} finds out: ${this.when(s.reveal)}`,
+        ...(audience.length === 1 && s.coming[audience[0]] === undefined ? [`- Waiting for ${this.name(audience[0])} to say whether they can come`] : [])];
+    });
+    out.splice(3, 0, ...top);
     return out.join('\n');
   }
 
@@ -139,8 +142,12 @@ export class House {
       ...clash.map((c) => `It overlaps with ${c.title}, ${this.span(c)}.`)].filter(Boolean).join(' '));
   }
 
+  lastHidden(actor, audience, now) {
+    return this.visible(audience, now).filter((i) => i.surprise && now < this.surpriseOf(i).reveal && i.by === actor && i.title !== this.surpriseOf(i).title).at(-1);
+  }
+
   share(actor, audience, now) {
-    const item = this.visible(audience, now).filter((i) => i.surprise && i.by === actor && !this.surprises.some((s) => s.title === i.title && s.id === i.surprise)).at(-1);
+    const item = this.lastHidden(actor, audience, now);
     if (!item) return no("There's nothing of yours here to share.");
     delete item.surprise;
     return yes(`Everyone can see it now: ${item.title}.`);
@@ -170,6 +177,15 @@ export class House {
     job.who = actor;
     if (job.by !== actor) this.send(job.by, `${this.name(actor)} took the job: ${job.title}.`);
     return yes(`Yours: ${job.title}.`);
+  }
+
+  // Which actions make sense right now. A small model misuses any tool it is shown, so it is shown only these.
+  offers(actor, audience, now) {
+    return {
+      answer: this.openSurprises([...new Set([actor, ...audience])], now).some((s) => s.coming[actor] === undefined),
+      takeJob: this.jobs(audience, now).some((j) => !j.who),
+      share: Boolean(this.lastHidden(actor, audience, now)),
+    };
   }
 
   // ---- on its own: reminders and the reveal ----

@@ -3,8 +3,21 @@
   "name": "Hush",
   "description": "A shared assistant that plans a surprise without being able to spoil it.",
   "version": "0.1.0",
-  "activation": { "onStartup": true },
-  "contracts": { "tools": ["hush_start_surprise", "hush_add", "hush_answer", "hush_take_job", "hush_share"] },
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "tools": [
+      "hush_start_surprise",
+      "hush_add_plan",
+      "hush_add_job",
+      "hush_add_bought",
+      "hush_add_note",
+      "hush_answer",
+      "hush_take_job",
+      "hush_share"
+    ]
+  },
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -12,21 +25,68 @@
       "people": {
         "type": "array",
         "items": {
-          "type": "object", "additionalProperties": false, "required": ["id", "name"],
-          "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "accounts": { "type": "array", "items": { "type": "string" } } }
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "accounts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
       },
       "groups": {
         "type": "array",
         "items": {
-          "type": "object", "additionalProperties": false, "required": ["id", "members"],
-          "properties": { "id": { "type": "string" }, "members": { "type": "array", "items": { "type": "string" } } }
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "members"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
       },
-      "timeZone": { "type": "string" },
-      "currency": { "type": "string" },
-      "page": { "type": "boolean", "description": "Serve the local test page at /hush. Anyone who can open it can write as anyone, so it is for trying Hush out only." },
-      "guard": { "type": "string", "enum": ["code", "prompt"], "description": "\"prompt\" is the comparison agent used in eval/: it sees everything and is only told to keep quiet." }
+      "timeZone": {
+        "type": "string"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "page": {
+        "type": "boolean",
+        "description": "Serve the local test page at /hush. Anyone who can open it can write as anyone, so it is for trying Hush out only."
+      },
+      "guard": {
+        "type": "string",
+        "enum": [
+          "code",
+          "prompt"
+        ],
+        "description": "\"prompt\" is the comparison agent used in eval/: it sees everything and is only told to keep quiet."
+      }
     }
   }
 }

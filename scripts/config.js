@@ -11,13 +11,14 @@ const config = {
   session: { dmScope: 'per-channel-peer' },
   agents: { defaults: { model: { primary: `ollama/${model}` }, workspace: resolve(dir, 'workspace'), skipBootstrap: true, thinkingDefault: 'off', timeoutSeconds: 240, heartbeat: { every: '0m' }, compaction: { reserveTokens: 1500, reserveTokensFloor: 0, keepRecentTokens: 4000, memoryFlush: { enabled: false } } } },
   models: { mode: 'replace', providers: { ollama: { api: 'ollama', baseUrl, apiKey: 'ollama-local', models: [{ id: model, name: model, input: ['text'], reasoning: false, contextWindow: 16384, maxTokens: 1024, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } }] } } },
-  tools: { allow: ['hush_start_surprise', 'hush_add', 'hush_answer', 'hush_take_job', 'hush_share'] },
+  tools: { allow: ['hush_start_surprise', 'hush_add_plan', 'hush_add_job', 'hush_add_bought', 'hush_add_note', 'hush_answer', 'hush_take_job', 'hush_share'] },
   plugins: {
     allow: ['hush', 'ollama'],
     load: { paths: [resolve(import.meta.dirname, '..')] },
     entries: {
       hush: {
         enabled: true,
+        hooks: { allowConversationAccess: true }, // lets Hush check a reply that claims something was saved
         config: {
           guard, page: true,
           people: [{ id: 'asha', name: 'Asha' }, { id: 'ravi', name: 'Ravi' }, { id: 'meera', name: 'Meera' }, { id: 'dev', name: 'Dev' }],

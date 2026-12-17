@@ -6,9 +6,8 @@ const CHANNEL = 'hush';
 const html = new URL('../page/index.html', import.meta.url);
 
 export function registerPage(api, config, hush) {
-  const log = []; // { n, chat, from, text, at }
-  let lastId = 0;
-  const post = (chat, from, text) => { log.push({ n: ++lastId, chat, from, text, at: hush.now() }); };
+  const { log } = hush.shared; // { n, chat, from, text, at }
+  const post = (chat, from, text) => { log.push({ n: ++hush.shared.lastId, chat, from, text, at: hush.now() }); };
   hush.deliverers[CHANNEL] = (person, text) => post(person, 'hush', text);
 
   async function say(from, chat, text) {
@@ -22,7 +21,7 @@ export function registerPage(api, config, hush) {
     const address = group ? `${CHANNEL}:group:${chat}` : `${CHANNEL}:${chat}`;
     const body = group ? `${person.name}: ${text}` : text;
     const ctxPayload = core.channel.turn.buildContext({
-      channel: CHANNEL, accountId: route.accountId, messageId: `m${lastId}`, timestamp: hush.now(), from: address,
+      channel: CHANNEL, accountId: route.accountId, messageId: `${chat}-${log.filter((m) => m.chat === chat && m.from !== 'hush').length}`, timestamp: hush.now(), from: address,
       sender: { id: from, name: person.name },
       conversation: { kind: peer.kind, id: chat, label: group ? chat : person.name, routePeer: peer },
       route: { agentId: route.agentId, accountId: route.accountId, routeSessionKey: route.sessionKey },
@@ -37,7 +36,7 @@ export function registerPage(api, config, hush) {
       recordInboundSession: core.channel.session.recordInboundSession,
       dispatchReplyWithBufferedBlockDispatcher: core.channel.reply.dispatchReplyWithBufferedBlockDispatcher,
       delivery: {
-        deliver: async (payload) => { const text = hush.truth(route.sessionKey, payload.text); if (text) { replies.push(text); post(chat, 'hush', text); } },
+        deliver: async (payload) => { if (payload.text) { replies.push(payload.text); post(chat, 'hush', payload.text); } },
         onError: (err) => api.logger.warn(`hush: reply failed: ${err}`),
       },
     });
@@ -64,7 +63,7 @@ export function registerPage(api, config, hush) {
         const b = await body(req);
         if (url.pathname === '/hush/say') { const replies = await say(b.from, b.chat ?? b.from, b.text); return replies ? send(res, 200, { replies }) : send(res, 400, { error: 'Who is writing, and where?' }); }
         if (url.pathname === '/hush/clock') { await hush.moveClock(Date.parse(b.now)); return send(res, 200, { now: hush.now() }); }
-        if (url.pathname === '/hush/reset') { log.length = 0; hush.reset(b.now ? Date.parse(b.now) : undefined); return send(res, 200, { ok: true }); }
+        if (url.pathname === '/hush/reset') { log.length = 0; await hush.reset(b.now ? Date.parse(b.now) : undefined, b.house); return send(res, 200, { ok: true }); }
         return send(res, 404, { error: 'Not found' });
       } catch (err) { api.logger.warn(`hush page: ${err.stack ?? err}`); return send(res, 500, { error: String(err.message ?? err) }); }
     },

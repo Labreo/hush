@@ -35,7 +35,7 @@ export function play(seed, withSurprise) {
     else if (roll < 0.9 && who === 'asha') res = h.answer(who, audience, { coming }, now);
     if (mine && res) seen.push(['result', res]);
     flush(); h.tick(now); flush();
-    seen.push(['view', h.view(['asha'], now)], ['group', h.view(['asha', 'ravi', 'meera', 'dev'], now)]);
+    seen.push(['offers', h.offers('asha', ['asha'], now), h.offers(who, ['asha', 'ravi', 'meera', 'dev'], now)], ['view', h.view(['asha'], now)], ['group', h.view(['asha', 'ravi', 'meera', 'dev'], now)]);
   }
   return { seen, crew, house: h };
 }

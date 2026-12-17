@@ -41,7 +41,7 @@ test('inviting sends each guest a question and they can answer', () => {
   const h = withParty();
   assert.deepEqual(h.takeOutbox().map((m) => m.to), ['meera', 'dev']);
   assert.equal(h.answer('dev', ['dev'], { coming: true }, NOW).ok, true);
-  assert.match(h.view(['ravi'], NOW), /Coming: Ravi, Dev\. No answer yet: Meera/);
+  assert.match(h.view(['ravi'], NOW), /Who is coming: Ravi, Dev\n- No answer yet: Meera/);
   assert.deepEqual(h.takeOutbox().map((m) => m.to), ['ravi']);
 });
 
@@ -141,6 +141,17 @@ test('people with a job are reminded a day before, once', () => {
   const out = h.takeOutbox();
   assert.deepEqual(out.map((m) => m.to), ['meera']);
   assert.match(out[0].text, /Order the cake/);
+});
+
+test('actions are offered only when they can apply, and never differ for the person it is for', () => {
+  const h = withParty();
+  assert.deepEqual(h.offers('dev', ['dev'], NOW), { answer: true, takeJob: false, share: false });
+  assert.deepEqual(h.offers('ravi', ['ravi'], NOW), { answer: false, takeJob: false, share: false });
+  h.answer('dev', ['dev'], { coming: false }, NOW);
+  h.add('ravi', ['ravi'], { kind: 'job', title: 'Order the cake' }, NOW);
+  assert.deepEqual(h.offers('dev', ['dev'], NOW), { answer: false, takeJob: true, share: false });
+  assert.deepEqual(h.offers('ravi', ['ravi'], NOW), { answer: false, takeJob: true, share: true });
+  assert.deepEqual(h.offers('asha', ['asha'], NOW), fresh().offers('asha', ['asha'], NOW));
 });
 
 test('saving and loading gives the same house', () => {

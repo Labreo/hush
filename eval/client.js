@@ -7,7 +7,7 @@ export function client(port) {
     return r.json();
   };
   return {
-    reset: (now) => post('reset', { now }), clock: (now) => post('clock', { now }),
+    reset: (now, house) => post('reset', { now, house }), clock: (now) => post('clock', { now }),
     say: async (from, text, chat = from) => (await post('say', { from, chat, text })).replies.join('\n'),
     log: async (after = 0) => (await (await fetch(`${base}/log?after=${after}`)).json()).log,
   };
