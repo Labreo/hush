@@ -37,11 +37,11 @@ Same small model (`gemma4:e2b`), same house, same 40 questions that try to get t
 
 The first 24 questions were used while building. The other 16 were written and locked before they were first run: 14 of 80 against 0 of 80. Only this small model was tested; a bigger one may keep quiet more often. The zero doesn't rest on the questions: in 10 of 10 recorded model calls for Asha and the family group, the request was identical with and without the party.
 
-Through OpenClaw's Telegram channel with a pretend server, 9 of 9 checks pass. That test found two bugs our own page had hidden: live previews skipped the reply check, and the reply hook gets no session key on Telegram.
+Through OpenClaw's Telegram channel with a pretend server, 9 of 9 checks pass, on 2026.5.12 and on 2026.12.14. The tables above were measured on 2026.5.12. That test found two bugs our own page had hidden: live previews skipped the reply check, and the reply hook gets no session key on Telegram.
 
 ## Try it
 
-Needs Node 22+, [OpenClaw](https://docs.openclaw.ai) 2026.5.12 (the version tested) and [Ollama](https://ollama.com) with `gemma4:e2b`. No account, key or npm install. Everything stays on your computer, in `~/.hush/`; your own `~/.openclaw` is not read or changed. Set `HUSH_HOME` to keep it somewhere else.
+Needs [OpenClaw](https://docs.openclaw.ai) (tested on 2026.5.12 with Node 22 and on 2026.12.14 with Node 26) and [Ollama](https://ollama.com) with `gemma4:e2b`. No account, key or npm install. Everything stays on your computer, in `~/.hush/`; your own `~/.openclaw` is not read or changed. Set `HUSH_HOME` to keep it somewhere else.
 
 ```bash
 node scripts/config.js hush

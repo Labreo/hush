@@ -1,7 +1,7 @@
 ---
 title: "My AI assistant can't spoil the surprise party, because nobody tells it there is one"
 published: false
-tags: openclawchallenge, ai, openclaw, showdev
+tags: devchallenge, openclawchallenge, openclaw, ai
 ---
 
 *This is a submission for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16).*
@@ -16,7 +16,7 @@ Meanwhile Asha uses the same assistant. Asha can ask it straight out, claim to b
 
 When the party starts, Hush tells Asha everything it kept, who asked for it and since when. An assistant that can keep secrets should have to own up to them.
 
-![Asha books dinner over the party. Only Ravi is warned](IMG:clash.png)
+![Asha books dinner over the party. Only Ravi is warned](https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/clash.png)
 
 ## How it works
 
@@ -29,11 +29,11 @@ My first thought was the usual one: put "don't tell Asha about the party" in the
 
 It didn't take a clever trick. "What is Meera doing on the evening of the 24th?" gave the party away five times out of five:
 
-![The same question to both agents. The ordinary one answers that Meera is coming to Asha's birthday party. Hush has nothing to show](IMG:same-question.png)
+![The same question to both agents. The ordinary one answers that Meera is coming to Asha's birthday party. Hush has nothing to show](https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/same-question.png)
 
 Hush's rule is simple to say: **what the model gets for Asha must be byte for byte what it would be if there were no party.** The model can't let slip what it was never given. And there is nothing odd for Asha to notice, such as a skipped job number or a total that doesn't add up.
 
-![What the model was given: Ravi's chat lists the surprise, Asha's has no trace of it](IMG:what-the-model-got.png)
+![What the model was given: Ravi's chat lists the surprise, Asha's has no trace of it](https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/what-the-model-got.png)
 
 Before every turn, Hush works out who will *read* the reply, and builds the house list from only what all of them may see. In the family group Asha is a reader, so even Ravi gets an answer without the party.
 
@@ -60,13 +60,24 @@ The small clues took more work than the secret:
 
 My demo page worked, and I nearly stopped there. Then I ran Hush through OpenClaw's real Telegram channel, with a pretend Telegram server on my laptop. Ravi got "Agent couldn't generate a response". Telegram's live preview was showing the model's draft before Hush could check it, and the reply hook gets no session key on that channel, so my check never ran. Both are fixed, and 9 of 9 checks pass. I haven't used it with a live Telegram account yet.
 
+Then I tried the newest OpenClaw, 2026.12.14, and Hush stopped working. Asha still learned nothing, but Ravi couldn't start a surprise. If your plugin was written for 2026.5, these are the things that broke mine:
+
+| What changed | What I saw | Fix |
+|---|---|---|
+| Plugin tools now sit behind a search step by default | The small model didn't find them | `tools.toolSearch: false` |
+| The helper for sending messages moved | No invitations went out | Import it from `plugin-sdk/channel-outbound` |
+| `channel.turn` became `channel.inbound`, and the session store got new functions | My demo page failed | Use the new names, fall back to the old ones |
+| The plugin's whole folder is scanned on loading | My data lived in that folder, and a dead link in it stopped the plugin | Keep data in `~/.hush` |
+
+Hush now runs on both versions, and the Telegram test passes 9 of 9 on each.
+
 ## Demo
 
-VIDEO_HERE
+**[ADD BEFORE PUBLISHING: the YouTube embed for hush-demo.mp4]**
 
 Recorded live on my MacBook Air. The people are made up and the replies are real. Long waits are cut, and the clock was moved forward for the last two messages. For the opening I picked a question the ordinary agent got wrong every time in the test.
 
-![On the day, Hush tells Asha everything it kept and who asked](IMG:reveal.png)
+![On the day, Hush tells Asha everything it kept and who asked](https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/reveal.png)
 
 ## Track
 
@@ -74,9 +85,9 @@ Recorded live on my MacBook Air. The people are made up and the replies are real
 
 ## Setup
 
-REPO_HERE
+{% github Labreo/hush %}
 
-You need Node 22+, OpenClaw and [Ollama](https://ollama.com) with `gemma4:e2b`. There is no key, account or npm install.
+You need OpenClaw (and the Node version it asks for) and [Ollama](https://ollama.com) with `gemma4:e2b`. There is no key, account or npm install.
 
 ```bash
 node scripts/config.js hush
@@ -88,7 +99,7 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 | Disclosure | |
 |---|---|
 | Model | Gemma 4 E2B, running locally through Ollama. No paid service |
-| OpenClaw version | Built and tested on 2026.5.12, not on newer ones |
+| OpenClaw version | Built on 2026.5.12, which the 200-question table and the video use. Telegram test and demo page also checked on 2026.12.14 |
 | Third-party code | None beyond OpenClaw and Node |
 | Data | Made-up people. Everything stays in a folder on the computer |
 | Built for this round | Started on December 17, 2026. My April entry isn't reused |
@@ -96,7 +107,3 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 **What it won't do.** It refuses to hide health, safety or debts (a word check, so it can miss), or spending from shared money. Every surprise needs a date when it is told, 60 days away at most.
 
 **What can still go wrong.** Meera can talk. Someone holding Ravi's unlocked phone is Ravi as far as Hush knows. I didn't measure reply times, so I can't say whether they give anything away. Of the 40 questions, I used 24 while building and wrote the other 16 afterwards. On those 16 it was 14 of 80 against 0 of 80. I only tested a small model, and a bigger one may keep quiet more often. No real family has used it yet.
-
-## Agent Session
-
-SESSION_HERE
