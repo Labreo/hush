@@ -41,7 +41,7 @@ Through OpenClaw's Telegram channel with a pretend server, 9 of 9 checks pass. T
 
 ## Try it
 
-Needs Node 22+, [OpenClaw](https://docs.openclaw.ai) 2026.5.12 (the version tested) and [Ollama](https://ollama.com) with `gemma4:e2b`. No account, key or npm install. Everything stays on your computer, in `.state/`; your own `~/.openclaw` is not read or changed.
+Needs Node 22+, [OpenClaw](https://docs.openclaw.ai) 2026.5.12 (the version tested) and [Ollama](https://ollama.com) with `gemma4:e2b`. No account, key or npm install. Everything stays on your computer, in `~/.hush/`; your own `~/.openclaw` is not read or changed. Set `HUSH_HOME` to keep it somewhere else.
 
 ```bash
 node scripts/config.js hush
@@ -79,7 +79,7 @@ The setup turns Telegram's live previews off, because they show the model's draf
 | `node eval/ask.js gemma4:e2b http://127.0.0.1:11434 questions 5` | The locked questions, asked of both agents (about 25 minutes; leave out the 5 for a single round) |
 | `node eval/score.js eval/results/<file>.json` | The score, with every reply printed |
 | `node eval/same-wire.js` | What OpenClaw really sent the model, with and without the party (see the top of the file) |
-| `node eval/telegram.js` | The Telegram route |
+| `node eval/telegram.js` | The Telegram route. On a small computer, start `node eval/scripted-model.js` first and add `http://127.0.0.1:11555`: it stands in for the model, so only OpenClaw and Hush are tested |
 | `node scripts/demo/capture.js <folder>` | Records the demo video again |
 
 ## Limits

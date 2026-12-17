@@ -1,5 +1,5 @@
 // Runs Hush through OpenClaw's real Telegram channel, against a pretend Telegram server on this computer.
-// No account, token or internet needed.   node eval/telegram.js
+// No account, token or internet needed.   node eval/telegram.js [model url]
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -42,7 +42,7 @@ const say = async (who, text, { group = false, wait = 1 } = {}) => {
   return sent.filter((m) => m.to === place).slice(before).map((m) => m.text).join('\n');
 };
 
-const dir = execFileSync('node', ['scripts/config.js', 'telegram', String(PORT), 'code', 'gemma4:e2b'], { encoding: 'utf8' }).trim();
+const dir = execFileSync('node', ['scripts/config.js', 'telegram', String(PORT), 'code', 'gemma4:e2b', process.argv[2] ?? 'http://127.0.0.1:11434'], { encoding: 'utf8' }).trim();
 rmSync(`${dir}/hush`, { recursive: true, force: true }); rmSync(`${dir}/agents`, { recursive: true, force: true }); rmSync(`${dir}/telegram`, { recursive: true, force: true });
 const cfg = JSON.parse(readFileSync(`${dir}/openclaw.json`, 'utf8'));
 cfg.plugins.allow.push('telegram');

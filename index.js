@@ -12,6 +12,8 @@ import { registerPage } from './src/page.js';
 
 const TOOLS = ['hush_start_surprise', 'hush_add_plan', 'hush_add_job', 'hush_add_bought', 'hush_add_note', 'hush_answer', 'hush_take_job', 'hush_share'];
 const str = (description) => ({ type: 'string', description });
+// The send helper moved between OpenClaw versions: channel-outbound is the current home, the other is 2026.5.
+const sender = () => import('openclaw/plugin-sdk/channel-outbound').catch(() => import('openclaw/plugin-sdk/channel-message-runtime'));
 const names = (description) => ({ type: 'array', items: { type: 'string' }, description });
 
 export default definePluginEntry({
@@ -54,7 +56,7 @@ export default definePluginEntry({
         try {
           if (deliverers[channel]) await deliverers[channel](m.to, m.text);
           else {
-            const { sendDurableMessageBatch } = await import('openclaw/plugin-sdk/channel-message-runtime');
+            const { sendDurableMessageBatch } = await sender();
             own.add(`${channel}|${to}|${m.text}`);
             const r = await sendDurableMessageBatch({ cfg: api.runtime.config.current(), channel, to, payloads: [{ text: m.text }] });
             if (r.status !== 'sent') throw new Error(`${r.status} ${r.error?.message ?? r.reason ?? ''}`);
@@ -175,8 +177,14 @@ export default definePluginEntry({
         moveClock: async (t) => { open(); shared.clockShift = t - Date.now(); save(); await tick(); },
         reset: async (t, saved) => {
           // Forget the chats too, or the model remembers the last try.
-          const { session } = api.runtime.agent; const cfg = api.runtime.config.current();
-          await session.updateSessionStore(session.resolveStorePath(cfg.session?.store, { agentId: 'main' }), (all) => { for (const k of Object.keys(all)) if (parseSession(k)?.channel === 'hush') delete all[k]; });
+          const { session } = api.runtime.agent; const agentId = 'main';
+          const storePath = session.resolveStorePath(api.runtime.config.current().session?.store, { agentId });
+          const ours = (k) => parseSession(k)?.channel === 'hush';
+          if (session.updateSessionStore) await session.updateSessionStore(storePath, (all) => { for (const k of Object.keys(all)) if (ours(k)) delete all[k]; }); // 2026.5
+          else {
+            const { listSessionEntriesAsync, deleteSessionEntry } = await import('openclaw/plugin-sdk/session-store-runtime');
+            for (const { sessionKey } of await listSessionEntriesAsync({ agentId, storePath })) if (ours(sessionKey)) await deleteSessionEntry({ agentId, storePath, sessionKey });
+          }
           shared.given = {}; shared.house = Object.assign(new Kind(fields), saved, fields); shared.clockShift = t ? t - Date.now() : 0; save(); },
       });
     }

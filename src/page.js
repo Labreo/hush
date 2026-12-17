@@ -16,11 +16,12 @@ export function registerPage(api, config, hush) {
     if (!person || (chat !== from && !group?.members.includes(from)) || typeof text !== 'string' || !text.trim() || text.length > 2000) return false;
     post(chat, from, text);
     const core = api.runtime; const cfg = core.config.current();
+    const inbound = core.channel.inbound ?? core.channel.turn; // renamed after OpenClaw 2026.5
     const peer = { kind: group ? 'group' : 'direct', id: chat };
     const route = core.channel.routing.resolveAgentRoute({ cfg, channel: CHANNEL, peer });
     const address = group ? `${CHANNEL}:group:${chat}` : `${CHANNEL}:${chat}`;
     const body = group ? `${person.name}: ${text}` : text;
-    const ctxPayload = core.channel.turn.buildContext({
+    const ctxPayload = inbound.buildContext({
       channel: CHANNEL, accountId: route.accountId, messageId: `${chat}-${hush.shared.resets}-${log.filter((m) => m.chat === chat && m.from !== 'hush').length}`, timestamp: hush.now(), from: address,
       sender: { id: from, name: person.name },
       conversation: { kind: peer.kind, id: chat, label: group ? chat : person.name, routePeer: peer },
@@ -30,7 +31,7 @@ export function registerPage(api, config, hush) {
       extra: { CommandAuthorized: false },
     });
     const replies = [];
-    await core.channel.turn.runAssembled({
+    await (inbound.dispatchReply ?? inbound.runAssembled)({
       cfg, channel: CHANNEL, accountId: route.accountId, agentId: route.agentId, routeSessionKey: route.sessionKey,
       storePath: core.channel.session.resolveStorePath(cfg.session?.store, { agentId: route.agentId }), ctxPayload,
       recordInboundSession: core.channel.session.recordInboundSession,

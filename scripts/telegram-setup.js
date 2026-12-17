@@ -1,4 +1,4 @@
-// Sets Hush up with a real Telegram bot, in .state/live only. Put TELEGRAM_BOT_TOKEN=... in .env first.
+// Sets Hush up with a real Telegram bot, in ~/.hush/live only. Put TELEGRAM_BOT_TOKEN=... in .env first.
 // node scripts/telegram-setup.js   then everyone writes "hi" to the bot, and once in the family group.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
