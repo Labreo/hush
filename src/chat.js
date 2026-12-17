@@ -53,3 +53,9 @@ export function readersOf(config, sessionKey) {
   const account = `${chat.channel}:${chat.id}`.toLowerCase();
   return config.groups.find((g) => [`hush:${g.id}`, g.id].some((a) => a.toLowerCase() === account))?.members ?? [];
 }
+
+// The tools say "or empty if not said", and a small model sometimes writes the word itself.
+export function saidName(value) {
+  const t = String(value ?? '').trim();
+  return /^(empty|none|no ?one|nobody|not (said|given|specified)|unassigned|null|undefined|n\/?a|-)?$/i.test(t) ? undefined : t;
+}

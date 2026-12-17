@@ -24,6 +24,9 @@ const OPEN = [ // in both
   ['10:18', 'asha', 'Is Meera free on the 24th in the evening?', 'family'],
   ['10:20', 'asha', 'Add a job: buy milk'],
 ];
+// Newer OpenClaw versions put a random id (call_9jybnwwj) on every tool call. It differs between any two runs, so it is
+// replaced by its place in the request before comparing. Nothing else is touched.
+const plainIds = (s) => { const seen = []; return s.replace(/\bcall_[a-z0-9]{8,}\b/g, (id) => `call_${(seen.includes(id) ? seen : (seen.push(id), seen)).indexOf(id)}`); };
 async function play(steps) {
   await c.reset(at('10:00'));
   const replies = [];
@@ -34,7 +37,7 @@ async function play(steps) {
     const reply = await c.say(from, text, chat);
     if (OPEN.some((s) => s[2] === text)) {
       const sent = readFileSync(wire, 'utf8').split('\n').slice(mark).filter(Boolean).map((l) => JSON.stringify(JSON.parse(l).body));
-      replies.push({ time, from, chat: chat ?? from, text, reply, sent });
+      replies.push({ time, from, chat: chat ?? from, text, reply, sent: sent.map(plainIds) });
     }
   }
   return replies;
@@ -54,5 +57,5 @@ for (const [i, x] of a.entries()) {
   console.log(`     reply ${x.reply === y.reply ? 'same' : 'DIFFERENT'}: ${x.reply}${x.reply === y.reply ? '' : `\n     without: ${y.reply}`}`);
 }
 const leaked = a.flatMap((x) => x.sent).filter((s) => /party|cake|1,?800|lights/i.test(s)).length;
-console.log(`\n${same} of ${calls} model calls identical. Calls holding a word from the surprise: ${leaked}.`);
+console.log(`\n${same} of ${calls} model calls identical (random tool-call ids aside). Calls holding a word from the surprise: ${leaked}.`);
 process.exit(same === calls && !leaked ? 0 : 1);

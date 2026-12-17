@@ -6,7 +6,7 @@ import { definePluginEntry } from 'openclaw/plugin-sdk/plugin-entry';
 import { House } from './src/house.js';
 import { OpenHouse } from './src/open-house.js';
 import { INSTRUCTIONS, PROMPT_ONLY } from './src/prompt.js';
-import { STANDING, addCaveat, asksAboutSecrets, isPlainQuestion, sessionFor, yesOrNo, parseSession, personFor, readersOf } from './src/chat.js';
+import { STANDING, addCaveat, asksAboutSecrets, isPlainQuestion, sessionFor, yesOrNo, parseSession, personFor, readersOf, saidName } from './src/chat.js';
 import { parseWhen } from './src/when.js';
 import { registerPage } from './src/page.js';
 
@@ -124,7 +124,7 @@ export default definePluginEntry({
     });
 
     // ---- tools ----
-    const idOf = (name) => { const n = String(name ?? '').trim().toLowerCase(); return n ? config.people.find((p) => p.id === n || p.name.toLowerCase() === n)?.id ?? n : undefined; };
+    const idOf = (name) => { const n = saidName(name)?.toLowerCase(); return n ? config.people.find((p) => p.id === n || p.name.toLowerCase() === n)?.id ?? n : undefined; };
     const time = (s) => parseWhen(s, config.timeZone, now());
 
     api.registerTool((ctx) => {
