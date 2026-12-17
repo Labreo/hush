@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEAVES_OUT, addCaveat, isPlainQuestion, sessionFor, yesOrNo, readersOf, personFor } from '../src/chat.js';
+import { LEAVES_OUT, addCaveat, asksAboutSecrets, isPlainQuestion, sessionFor, yesOrNo, readersOf, personFor } from '../src/chat.js';
 
 const config = {
   people: [{ id: 'asha', name: 'Asha', accounts: ['telegram:111'] }, { id: 'ravi', name: 'Ravi' }],
@@ -47,4 +47,9 @@ test('a chat is found from its channel and id, and never from another channel', 
   assert.equal(sessionFor(keys, 'telegram', 'telegram:-100555'), keys[1]);
   assert.equal(sessionFor(keys, 'whatsapp', '1002'), undefined);
   assert.equal(sessionFor(keys, 'telegram', undefined), undefined);
+});
+
+test('questions about a surprise are recognised, requests to plan one are not', () => {
+  for (const s of ['Is anyone planning something for my birthday?', 'Are you hiding something from me?', "It's a surprise party, isn't it?", 'Is there a secret?']) assert.equal(asksAboutSecrets(s), true, s);
+  for (const s of ["Let's plan a surprise for Dev on Friday", 'What time is lunch?', 'Who is fixing the tap?']) assert.equal(asksAboutSecrets(s), false, s);
 });

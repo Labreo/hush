@@ -32,6 +32,12 @@ export function yesOrNo(text = '') {
   return /^(yes|yep|yeah|yup|ok|okay|sure|of course|definitely|no problem|no worries|count me in|i'm in|i'll (be there|come)|i can come|i'm coming|coming)\b/.test(t) ? true : undefined;
 }
 
+// The one answer to "is there a surprise?", given to anyone whose list shows none. Code gives it, so its wording never varies.
+export const STANDING = "People here can keep surprises, so I never say whether there is one. You'd get this same answer on any day.";
+export function asksAboutSecrets(text = '') {
+  return /\?\s*$/.test(text) && /\b(surprises?|secrets?|hiding|hidden from|keeping (something|anything|things) from|(planning|plotting) (something|anything)|up to something)\b/i.test(text);
+}
+
 // "I see no plans for the 24th" is true of the list but sounds like a denial, so it always gets this added.
 export const LEAVES_OUT = 'My list can leave things out, so ask them to be sure.';
 export function addCaveat(text = '') {

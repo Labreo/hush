@@ -6,7 +6,7 @@ import { definePluginEntry } from 'openclaw/plugin-sdk/plugin-entry';
 import { House } from './src/house.js';
 import { OpenHouse } from './src/open-house.js';
 import { INSTRUCTIONS, PROMPT_ONLY } from './src/prompt.js';
-import { addCaveat, isPlainQuestion, sessionFor, yesOrNo, parseSession, personFor, readersOf } from './src/chat.js';
+import { STANDING, addCaveat, asksAboutSecrets, isPlainQuestion, sessionFor, yesOrNo, parseSession, personFor, readersOf } from './src/chat.js';
 import { parseWhen } from './src/when.js';
 import { registerPage } from './src/page.js';
 
@@ -102,8 +102,9 @@ export default definePluginEntry({
           await flush();
           return { content: result.text };
         }
+        if (asksAboutSecrets(asked.get(key)) && !open().openSurprises(readers, now()).length) return { content: STANDING };
         if (claims(event.content ?? '')) return { content: "I haven't saved anything. Could you say that again, with what, who and when?" };
-        return { content: addCaveat(event.content ?? '') };
+        return { content: addCaveat((event.content ?? '').replace(/^1\. (?![\s\S]*\n\s*2\. )/, '')) }; // the model copies a list number from its instructions
       }
       if (t.sent) return { cancel: true };
       t.sent = true;
