@@ -69,7 +69,7 @@ Then I tried the newest OpenClaw, 2026.12.14, and Hush stopped working. Asha sti
 | `channel.turn` became `channel.inbound`, and the session store got new functions | My demo page failed | Use the new names, fall back to the old ones |
 | The plugin's whole folder is scanned on loading | My data lived in that folder, and a dead link in it stopped the plugin | Keep data in `~/.hush` |
 
-Hush now runs on both versions, and the Telegram test passes 9 of 9 on each.
+Hush now runs on both versions, and the Telegram test passes 9 of 9 on each. The new version also puts a random id on every tool call, so no two runs match exactly, party or not. With those ids taken out, all 8 requests in the two-house check are identical there too.
 
 ## Demo
 
