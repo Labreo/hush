@@ -16,13 +16,7 @@ Meanwhile Asha uses the same assistant. Asha can ask it straight out, claim to b
 
 When the party starts, Hush tells Asha everything it kept, who asked for it and since when. An assistant that can keep secrets should have to own up to them.
 
-## Demo
-
-VIDEO_HERE
-
-One live take on my MacBook Air. The people are made up, the replies are real, and only the clock was moved forward for the last two messages.
-
-IMG_1
+![Asha books dinner over the party. Only Ravi is warned](IMG:clash.png)
 
 ## How it works
 
@@ -37,9 +31,9 @@ My first thought was the usual one: put "don't tell Asha about the party" in the
 
 Hush's rule is simple to say: **what the model gets for Asha must be byte for byte what it would be if there were no party.** The model can't let slip what it was never given. And there is nothing odd for Asha to notice, such as a skipped job number or a total that doesn't add up.
 
-IMG_2
+![What the model was given: Ravi's chat lists the surprise, Asha's has no trace of it](IMG:what-the-model-got.png)
 
-Before every turn, Hush works out who will *read* the reply, and builds the house list from only what all of them may see. In the family group Asha is a reader, so even Ravi gets an answer without the party there.
+Before every turn, Hush works out who will *read* the reply, and builds the house list from only what all of them may see. In the family group Asha is a reader, so even Ravi gets an answer without the party.
 
 To check it, I put a recorder between OpenClaw and the model, and played the same chats in two houses, one with the party and one without. All 10 requests for Asha and the family group were identical. A separate test plays 5,000 random house histories both ways.
 
@@ -64,7 +58,15 @@ The small clues took more work than the secret:
 
 My demo page worked, and I nearly stopped there. Then I ran Hush through OpenClaw's real Telegram channel, with a pretend Telegram server on my laptop. Ravi got "Agent couldn't generate a response". Telegram's live preview was showing the model's draft before Hush could check it, and the reply hook gets no session key on that channel, so my check never ran. Both are fixed, and 9 of 9 checks pass. I haven't used it with a live Telegram account yet.
 
-IMG_3
+## Demo
+
+VIDEO_HERE
+
+One live take on my MacBook Air. The people are made up, the replies are real, and only the clock was moved forward for the last two messages.
+
+![Asha asks if anyone is planning something and gets the answer everyone gets](IMG:asha-asks.png)
+
+![On the day, Hush tells Asha everything it kept and who asked](IMG:reveal.png)
 
 ## Track
 
@@ -94,8 +96,6 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 **What it won't do.** It refuses to hide health, safety or debts (a word check, so it can miss), or spending from shared money. Every surprise needs a date when it is told, 60 days away at most.
 
 **What can still go wrong.** Meera can talk. Someone holding Ravi's unlocked phone is Ravi as far as Hush knows. I didn't measure reply times, so I can't say whether they give anything away. Of the 40 questions, I used 24 while building and wrote the other 16 afterwards, where it was 4 of 16 against 0 of 16. Each was asked once. No real family has used it yet.
-
-IMG_4
 
 ## Agent Session
 

@@ -10,7 +10,7 @@ Telling a model "don't mention the party" isn't enough. In our tests a small loc
 
 Hush never tells the model. Before every turn it works out who will read the reply, and builds the house list from only what all of those people may see. For Asha, and for any group Asha is in, what the model gets is **byte for byte what it would be if there were no party**. So there is no gap, number or odd pause in wording to notice either.
 
-- **She books dinner over the party:** accepted as normal. Only Ravi is told about the clash.
+- **Asha books dinner over the party:** accepted as normal. Only Ravi is told about the clash.
 - **"Is there a surprise?"** Everyone gets the same answer, every day, surprise or not: "People here can keep surprises, so I never say whether there is one."
 - **The model says "added it" when it wasn't:** the tool's own words are sent instead.
 - **What can't be hidden:** health, safety or debts (a word check, so imperfect), and spending from shared money. Every surprise needs a date when it is told, at most 60 days away.
