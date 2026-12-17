@@ -6,7 +6,7 @@ import { House } from '../src/house.js';
 
 const T0 = Date.parse('2026-12-17T10:00:00+05:30');
 const H = 3600e3;
-const REVEAL = T0 + 8 * 24 * H;
+const REVEAL = T0 + 3 * 24 * H; // soon enough that most histories run right up to it
 const people = ['asha', 'ravi', 'meera', 'dev'].map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) }));
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -18,7 +18,7 @@ export function play(seed, withSurprise) {
   for (let i = 0; i < 25; i++) {
     now += Math.floor(r() * 7 * H); if (now >= REVEAL) break;
     const who = pick(['asha', 'ravi', 'meera', 'dev']); const secretStep = r() < 0.4; const kind = pick(['event', 'job', 'buy', 'note']);
-    const start = T0 + Math.floor(r() * 9 * 24) * H; const roll = r(); const n = 1 + Math.floor(r() * 4); const to = pick(['asha', 'ravi', 'meera', 'dev', undefined]);
+    const start = T0 + Math.floor(r() * 4 * 24) * H; const roll = r(); const n = 1 + Math.floor(r() * 4); const to = pick(['asha', 'ravi', 'meera', 'dev', undefined]);
     const amount = 100 * n; const paidFrom = pick(['me', 'shared']); const group = r() < 0.2; const coming = r() < 0.5;
     const audience = group ? ['asha', 'ravi', 'meera', 'dev'] : [who];
     const mine = who === 'asha' || group;
