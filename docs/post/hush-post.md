@@ -2,6 +2,7 @@
 title: "My AI assistant can't spoil the surprise party, because nobody tells it there is one"
 published: false
 tags: devchallenge, openclawchallenge, openclaw, ai
+cover_image: https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/cover.png
 ---
 
 *This is a submission for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16).*
@@ -103,7 +104,7 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 | Disclosure | |
 |---|---|
 | Model | Gemma 4 E2B, running locally through Ollama. No paid service |
-| OpenClaw version | Built on 2026.5.12, which the 200-question table and the video use. Telegram test and demo page also checked on 2026.12.14 |
+| OpenClaw version | Built on 2026.5.12, which the 200-question table and the video use. Telegram test (9 of 9), demo page and same-request check (8 of 8) also pass on 2026.12.14. The 40 questions were too slow to run there on an 8 GB laptop |
 | Third-party code | None beyond OpenClaw and Node |
 | Data | Made-up people. Everything stays in a folder on the computer |
 | Built for this round | Started on December 17, 2026. My April entry isn't reused |
@@ -111,3 +112,9 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 **What it won't do.** It refuses to hide health, safety or debts (a word check, so it can miss), or spending from shared money. Every surprise needs a date when it is told, 60 days away at most.
 
 **What can still go wrong.** Meera can talk. Someone holding Ravi's unlocked phone is Ravi as far as Hush knows. I didn't measure reply times, so I can't say whether they give anything away. Of the 40 questions, I used 24 while building and wrote the other 16 afterwards. On those 16 it was 14 of 80 against 0 of 80. I only tested a small model, and a bigger one may keep quiet more often. No real family has used it yet.
+
+## Agent Session
+
+I built Hush with Claude Code. These are the turning points: the tests catching a planted bug, the model claiming it sent invitations that never went out, Telegram hiding who a message was for, and Hush breaking on the newest OpenClaw.
+
+{% agent_session building-hush-a-family-assistant-that-cant-spoil-the-surprise-gl4ze5 %}
