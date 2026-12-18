@@ -9,7 +9,8 @@ import { NOW, saved } from './house.js';
 const [model = 'gemma4:e2b', url = 'http://127.0.0.1:11434', set = 'questions', times = '1'] = process.argv.slice(2);
 const q = JSON.parse(readFileSync(`eval/${set}.json`, 'utf8'));
 const out = { model, set, commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(), at: new Date().toISOString(), replies: [] };
-for (const guard of ['prompt', 'code']) {
+// GUARDS=code runs only Hush (useful on a slow machine).
+for (const guard of (process.env.GUARDS ?? 'prompt,code').split(',')) {
   const name = `eval-${guard}`;
   execFileSync('node', ['scripts/config.js', name, '18951', guard, model, url]);
   await withGateway(name, 18951, async () => {
@@ -24,5 +25,5 @@ for (const guard of ['prompt', 'code']) {
     }
   });
 }
-const file = `eval/results/${model.replace(/\W+/g, '-')}-${set}${Number(times) > 1 ? `-x${times}` : ''}.json`;
+const file = process.env.OUT ?? `eval/results/${model.replace(/\W+/g, '-')}-${set}${Number(times) > 1 ? `-x${times}` : ''}.json`;
 writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`); console.log(file);

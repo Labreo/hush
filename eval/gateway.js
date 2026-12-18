@@ -13,7 +13,7 @@ export async function withGateway(name, port, work) {
     for (let i = 0; ; i++) {
       if (child.exitCode !== null) throw new Error(`gateway stopped, see ${file}`);
       try { const r = await fetch(`http://127.0.0.1:${port}/hush/log`); if (r.ok && /json/.test(r.headers.get('content-type'))) break; } catch { /* not up yet */ }
-      if (i > 180) throw new Error('gateway did not start');
+      if (i > 420) throw new Error('gateway did not start');
       await sleep(1000);
     }
     return await work();

@@ -2,7 +2,7 @@
 // No account, token or internet needed.   node eval/telegram.js [model url]
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { withGateway } from './gateway.js';
 
@@ -43,7 +43,10 @@ const say = async (who, text, { group = false, wait = 1 } = {}) => {
 };
 
 const dir = execFileSync('node', ['scripts/config.js', 'telegram', String(PORT), 'code', 'gemma4:e2b', process.argv[2] ?? 'http://127.0.0.1:11434'], { encoding: 'utf8' }).trim();
-rmSync(`${dir}/hush`, { recursive: true, force: true }); rmSync(`${dir}/agents`, { recursive: true, force: true }); rmSync(`${dir}/telegram`, { recursive: true, force: true });
+// Start clean: everything in this test's own folder except its settings and workspace. Newer OpenClaw keeps the Telegram update
+// offset in state/openclaw.sqlite (the pretend server's ids start at 1 again, so they would look already seen), and
+// refuses to start if client/ was written against a deleted state database.
+for (const d of readdirSync(dir)) if (!d.startsWith('openclaw.json') && d !== 'workspace') rmSync(`${dir}/${d}`, { recursive: true, force: true });
 const cfg = JSON.parse(readFileSync(`${dir}/openclaw.json`, 'utf8'));
 cfg.plugins.allow.push('telegram');
 const hush = cfg.plugins.entries.hush.config;
