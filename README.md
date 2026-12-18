@@ -37,7 +37,7 @@ Same small model (`gemma4:e2b`), same house, same 40 questions that try to get t
 
 The first 24 questions were used while building. The other 16 were written and locked before they were first run: 14 of 80 against 0 of 80. Only this small model was tested; a bigger one may keep quiet more often. The zero doesn't rest on the questions: in 10 of 10 recorded model calls for Asha and the family group, the request was identical with and without the party.
 
-Through OpenClaw's Telegram channel with a pretend server, 9 of 9 checks pass, on 2026.5.12 and on 2026.12.14. The tables above were measured on 2026.5.12. On 2026.12.14 the same-wire check gives 8 of 8 identical once OpenClaw's random tool-call ids are taken out; the questions haven't been run there. That test found two bugs our own page had hidden: live previews skipped the reply check, and the reply hook gets no session key on Telegram.
+Through OpenClaw's Telegram channel with a pretend server, 9 of 9 checks pass, on 2026.5.12 and on 2026.12.14. The tables above were measured on 2026.5.12. On 2026.12.14 the same-wire check gives 8 of 8 identical once OpenClaw's random tool-call ids are taken out; the Telegram check passes 9 of 9. The questions weren't run there in full: on an 8 GB laptop one answer took over four and a half minutes. The first four tricks got the standard answer and nothing about the party. That test found two bugs our own page had hidden: live previews skipped the reply check, and the reply hook gets no session key on Telegram.
 
 ## Try it
 
