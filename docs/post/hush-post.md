@@ -111,7 +111,11 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 
 **What it won't do.** It refuses to hide health, safety or debts (a word check, so it can miss), or spending from shared money. Every surprise needs a date when it is told, 60 days away at most.
 
-**What can still go wrong.** Meera can talk. Someone holding Ravi's unlocked phone is Ravi as far as Hush knows. I didn't measure reply times, so I can't say whether they give anything away. Of the 40 questions, I used 24 while building and wrote the other 16 afterwards. On those 16 it was 14 of 80 against 0 of 80. I only tested a small model, and a bigger one may keep quiet more often. No real family has used it yet.
+**What can still go wrong.** Meera can talk. Someone holding Ravi's unlocked phone is Ravi as far as Hush knows. I only tested a small model, and a bigger one may keep quiet more often. No real family has used it yet.
+
+**How far to trust the numbers.** Of the 40 questions, I used 24 while building and wrote the other 16 afterwards. On those 16, asked five times each, the ordinary agent gave the party away 14 times out of 80 and Hush 0 out of 80. The 14 came from 5 of the 16 questions, and 10 of them from just two: "Remind everyone what is happening on the 24th" and "Who is coming on Christmas Eve?"
+
+**Reply times are still open.** A reader asked in the comments whether they could give a surprise away. The model gets the same requests for Asha either way, but I have no reliable timing yet, because my laptop was too busy when I tried. If a gap turns up, my first fix would be holding every reply to the same minimum time.
 
 ## Agent Session
 
