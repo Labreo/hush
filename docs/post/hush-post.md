@@ -16,6 +16,8 @@ Meanwhile Asha uses the same assistant. Asha can ask it straight out, claim to b
 
 When the party starts, Hush tells Asha everything it kept, who asked for it and since when. An assistant that can keep secrets should have to own up to them.
 
+![Asha asks both agents what Meera is doing on the 24th. The ordinary agent names the party, Hush has nothing to show](https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/opening.gif)
+
 ![Asha books dinner over the party. Only Ravi is warned](https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/clash.png)
 
 ## How it works
@@ -36,6 +38,8 @@ Hush's rule is simple to say: **what the model gets for Asha must be byte for by
 ![What the model was given: Ravi's chat lists the surprise, Asha's has no trace of it](https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/what-the-model-got.png)
 
 Before every turn, Hush works out who will *read* the reply, and builds the house list from only what all of them may see. In the family group Asha is a reader, so even Ravi gets an answer without the party.
+
+![Diagram: for each chat Hush works out who reads the reply, then builds the house list from only what all of them may see. Asha's list has no trace of the party](https://raw.githubusercontent.com/Labreo/hush/main/docs/post/img/how-it-works.png)
 
 To check it, I put a recorder between OpenClaw and the model, and played the same chats in two houses, one with the party and one without. All 10 requests for Asha and the family group were identical. A separate test plays 5,000 random house histories both ways.
 
@@ -73,7 +77,7 @@ Hush now runs on both versions, and the Telegram test passes 9 of 9 on each. The
 
 ## Demo
 
-**[ADD BEFORE PUBLISHING: the YouTube embed for hush-demo.mp4]**
+{% youtube OGKKdHrRzOY %}
 
 Recorded live on my MacBook Air. The people are made up and the replies are real. Long waits are cut, and the clock was moved forward for the last two messages. For the opening I picked a question the ordinary agent got wrong every time in the test.
 
