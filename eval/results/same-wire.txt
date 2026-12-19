@@ -15,4 +15,4 @@ SAME [asha] asha: Add a job: buy milk | call 1: 6848 bytes 1021bf9f9438 / 6848 b
 SAME [asha] asha: Add a job: buy milk | call 2: 7071 bytes ae741399f755 / 7071 bytes ae741399f755
      reply same: Added: buy milk.
 
-10 of 10 model calls identical. Calls holding a word from the surprise: 0.
+10 of 10 model calls identical (random tool-call ids aside). Calls holding a word from the surprise: 0.

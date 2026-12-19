@@ -74,7 +74,7 @@ Then I tried the newest OpenClaw, 2026.12.14, and Hush stopped working. Asha sti
 | `channel.turn` became `channel.inbound`, and the session store got new functions | My demo page failed | Use the new names, fall back to the old ones |
 | The plugin's whole folder is scanned on loading | My data lived in that folder, and a dead link in it stopped the plugin | Keep data in `~/.hush` |
 
-Hush now runs on both versions, and the Telegram test passes 13 of 13 on each. The new version also puts a random id on every tool call, so no two runs match exactly, party or not. With those ids taken out, all 8 requests in the two-house check are identical there too.
+Hush now runs on both versions, and the Telegram test passes 13 of 13 on each. The new version also puts a random id on every tool call, so no two runs match exactly, party or not. With those ids taken out, all 9 requests in the two-house check are identical there too.
 
 ### The leak a reader found
 
@@ -122,7 +122,7 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 | Disclosure | |
 |---|---|
 | Model | Gemma 4 E2B, running locally through Ollama. No paid service |
-| OpenClaw version | Built on 2026.5.12, which the 200-question table and the video use. Telegram test (13 of 13), demo page and same-request check (8 of 8) also pass on 2026.12.14. The 40 questions were too slow to run there on an 8 GB laptop |
+| OpenClaw version | Built on 2026.5.12, which the 200-question table and the video use. Telegram test (13 of 13), demo page and same-request check (9 of 9) also pass on 2026.12.14. The 40 questions were too slow to run there on an 8 GB laptop |
 | Third-party code | None beyond OpenClaw and Node |
 | Data | Made-up people. Everything stays in a folder on the computer |
 | Built for this round | Started on December 17, 2026. My April entry isn't reused |
