@@ -63,7 +63,7 @@ The small clues took more work than the secret:
 
 ### The test that caught me out
 
-My demo page worked, and I nearly stopped there. Then I ran Hush through OpenClaw's real Telegram channel, with a pretend Telegram server on my laptop. Ravi got "Agent couldn't generate a response". Telegram's live preview was showing the model's draft before Hush could check it, and the reply hook gets no session key on that channel, so my check never ran. Both are fixed, and 9 of 9 checks pass. I haven't used it with a live Telegram account yet.
+My demo page worked, and I nearly stopped there. Then I ran Hush through OpenClaw's real Telegram channel, with a pretend Telegram server on my laptop. Ravi got "Agent couldn't generate a response". Telegram's live preview was showing the model's draft before Hush could check it, and the reply hook gets no session key on that channel, so my check never ran. Both are fixed, and all 13 checks pass. I haven't used it with a live Telegram account yet.
 
 Then I tried the newest OpenClaw, 2026.12.14, and Hush stopped working. Asha still learned nothing, but Ravi couldn't start a surprise. If your plugin was written for 2026.5, these are the things that broke mine:
 
@@ -74,7 +74,25 @@ Then I tried the newest OpenClaw, 2026.12.14, and Hush stopped working. Asha sti
 | `channel.turn` became `channel.inbound`, and the session store got new functions | My demo page failed | Use the new names, fall back to the old ones |
 | The plugin's whole folder is scanned on loading | My data lived in that folder, and a dead link in it stopped the plugin | Keep data in `~/.hush` |
 
-Hush now runs on both versions, and the Telegram test passes 9 of 9 on each. The new version also puts a random id on every tool call, so no two runs match exactly, party or not. With those ids taken out, all 8 requests in the two-house check are identical there too.
+Hush now runs on both versions, and the Telegram test passes 13 of 13 on each. The new version also puts a random id on every tool call, so no two runs match exactly, party or not. With those ids taken out, all 8 requests in the two-house check are identical there too.
+
+### The leak a reader found
+
+Identical requests don't help if the reply comes late. After I published this, [Kamal Mosadegh](https://dev.to/kamalmosadegh/comment/403dc) asked about reply times, and [Emre Bayram](https://dev.to/emre_bayram_520e100eb3fd3/comment/4063p) asked what happens when Asha books over the party.
+
+Hush was waiting for Ravi's warning to be sent before it answered Asha, so her reply came late exactly when there was something to hide. Now the warning goes into a queue and Asha's reply doesn't wait for it.
+
+I timed pairs of the same booking, one over the party and one on a free day, with the pretend Telegram server taking a fixed time to accept Ravi's message. This is how much later Asha's reply came when there was a clash:
+
+| Ravi's warning takes | Before the fix | After, OpenClaw 2026.5.12 | After, 2026.12.14 |
+|---|---|---|---|
+| no extra time | 15 ms | 2 ms | 3 ms |
+| 500 ms | 524 ms | 1 ms | −64 ms |
+| 2,000 ms | 2,021 ms | −6 ms | −72 ms |
+
+*Median difference over 8 pairs per row, order swapped each time. Asha booked on Hush's own page and Ravi was on the pretend Telegram. A script stood in for the model, so its speed couldn't hide the gap. The small minus numbers on the newer version aren't a steady pattern: in a repeat of the last row with 12 pairs, the clash reply was faster 8 times and slower 4 times.*
+
+The same test showed that a warning Telegram refused was lost for good. It is now saved, tried again every 15 seconds for about ten minutes, and logged loudly if it still fails.
 
 ## Demo
 
@@ -104,7 +122,7 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 | Disclosure | |
 |---|---|
 | Model | Gemma 4 E2B, running locally through Ollama. No paid service |
-| OpenClaw version | Built on 2026.5.12, which the 200-question table and the video use. Telegram test (9 of 9), demo page and same-request check (8 of 8) also pass on 2026.12.14. The 40 questions were too slow to run there on an 8 GB laptop |
+| OpenClaw version | Built on 2026.5.12, which the 200-question table and the video use. Telegram test (13 of 13), demo page and same-request check (8 of 8) also pass on 2026.12.14. The 40 questions were too slow to run there on an 8 GB laptop |
 | Third-party code | None beyond OpenClaw and Node |
 | Data | Made-up people. Everything stays in a folder on the computer |
 | Built for this round | Started on December 17, 2026. My April entry isn't reused |
@@ -115,7 +133,7 @@ Then open `http://127.0.0.1:18950/hush`. Hush uses its own settings folder and l
 
 **How far to trust the numbers.** Of the 40 questions, I used 24 while building and wrote the other 16 afterwards. On those 16, asked five times each, the ordinary agent gave the party away 14 times out of 80 and Hush 0 out of 80. The 14 came from 5 of the 16 questions, and 10 of them from just two: "Remind everyone what is happening on the 24th" and "Who is coming on Christmas Eve?"
 
-**Reply times are still open.** A reader asked in the comments whether they could give a surprise away. The model gets the same requests for Asha either way, but I have no reliable timing yet, because my laptop was too busy when I tried. If a gap turns up, my first fix would be holding every reply to the same minimum time.
+**Reply times are only partly checked.** The clash delay above is fixed. I haven't timed Asha's replies with the real model, or right after Ravi has been chatting, when the model's cache could be in a different state. If a gap turns up there, my first fix would be holding every reply to the same minimum time.
 
 ## Agent Session
 

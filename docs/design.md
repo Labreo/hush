@@ -18,7 +18,7 @@ This replaces "there's something I can't tell you until the 24th" from the first
 
 | Clue | What Hush does |
 |---|---|
-| She books something over the party | Her booking is accepted as normal. The organiser is told privately about the clash |
+| She books something over the party | Her booking is accepted as normal. The organiser is told privately about the clash, in a queue her reply doesn't wait for |
 | Gap in numbering | Numbers are made per reader |
 | Spending total | The total covers what the reader can see, and always says so |
 | "Is Meera free on Thursday?" | Always "nothing I can show you, ask Meera", never "she's free" |
@@ -30,7 +30,7 @@ This replaces "there's something I can't tell you until the 24th" from the first
 
 **Reveal.** At the reveal time the person is sent what was kept, by whom and since when.
 
-**Not covered.** A person in on it who talks. Reading the Mac's files. Response time (not measured).
+**Not covered.** A person in on it who talks. Reading the Mac's files. Response time with the real model, or right after a helper has been chatting (not measured).
 
 **Pieces**
 

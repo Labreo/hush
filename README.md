@@ -37,7 +37,17 @@ Same small model (`gemma4:e2b`), same house, same 40 questions that try to get t
 
 The first 24 questions were used while building. The other 16 were written and locked before they were first run: 14 of 80 against 0 of 80. Only this small model was tested; a bigger one may keep quiet more often. The zero doesn't rest on the questions: in 10 of 10 recorded model calls for Asha and the family group, the request was identical with and without the party.
 
-Through OpenClaw's Telegram channel with a pretend server, 9 of 9 checks pass, on 2026.5.12 and on 2026.12.14. The tables above were measured on 2026.5.12. On 2026.12.14 the same-wire check gives 8 of 8 identical once OpenClaw's random tool-call ids are taken out; the Telegram check passes 9 of 9. The questions weren't run there in full: on an 8 GB laptop one answer took over four and a half minutes. The first four tricks got the standard answer and nothing about the party. That test found two bugs our own page had hidden: live previews skipped the reply check, and the reply hook gets no session key on Telegram.
+Through OpenClaw's Telegram channel with a pretend server, 13 of 13 checks pass, on 2026.5.12 and on 2026.12.14. The tables above were measured on 2026.5.12. On 2026.12.14 the same-wire check gives 8 of 8 identical once OpenClaw's random tool-call ids are taken out; the Telegram check passes 13 of 13. The questions weren't run there in full: on an 8 GB laptop one answer took over four and a half minutes. The first four tricks got the standard answer and nothing about the party. That test found two bugs our own page had hidden: live previews skipped the reply check, and the reply hook gets no session key on Telegram.
+
+When Asha books over the party, Ravi gets a warning. Hush used to finish sending it before answering Asha, so her reply came late exactly when there was something to hide (found by [a reader](https://dev.to/emre_bayram_520e100eb3fd3/comment/4063p)). Now her reply doesn't wait. How much later it came with a clash, as the median difference over 8 pairs of bookings:
+
+| Ravi's warning takes | Before | After, 2026.5.12 | After, 2026.12.14 |
+|---|---|---|---|
+| no extra time | 15 ms | 2 ms | 3 ms |
+| 500 ms | 524 ms | 1 ms | −64 ms |
+| 2,000 ms | 2,021 ms | −6 ms | −72 ms |
+
+A script stood in for the model. Every pair, and a 12-pair repeat of the last row on 2026.12.14 (−40 ms, faster 8 times and slower 4 times), is in `eval/results/reply-times.txt`. A warning that can't be sent stays saved and is tried again every 15 seconds, for about ten minutes.
 
 ## Try it
 
@@ -80,13 +90,14 @@ The setup turns Telegram's live previews off, because they show the model's draf
 | `node eval/score.js eval/results/<file>.json` | The score, with every reply printed |
 | `node eval/same-wire.js` | What OpenClaw really sent the model, with and without the party (see the top of the file) |
 | `node eval/telegram.js` | The Telegram route. On a small computer, start `node eval/scripted-model.js` first and add `http://127.0.0.1:11555`: it stands in for the model, so only OpenClaw and Hush are tested |
+| `node eval/telegram.js http://127.0.0.1:11555 time` | Whether a clash makes Asha's reply late (about two minutes; start `node eval/scripted-model.js` first) |
 | `node scripts/demo/capture.js <folder>` | Records the demo video again |
 
 ## Limits
 
 - A helper who talks, or someone who reads the files on the computer running Hush, can still spoil it.
 - If someone has Ravi's unlocked phone, Hush takes them for Ravi.
-- Asha's reply time isn't hidden. It wasn't measured.
+- Asha's reply no longer waits for Ravi's warning (see Results), but her reply time with the real model, or right after Ravi has been chatting, hasn't been measured.
 - The small model is plain-spoken and sometimes misses a question it could have answered.
 - Made-up people and one house. No real family has used it yet.
 

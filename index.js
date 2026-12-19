@@ -11,6 +11,7 @@ import { parseWhen } from './src/when.js';
 import { registerPage } from './src/page.js';
 
 const TOOLS = ['hush_start_surprise', 'hush_add_plan', 'hush_add_job', 'hush_add_bought', 'hush_add_note', 'hush_answer', 'hush_take_job', 'hush_share'];
+const MAX_TRIES = 40; // every 15 seconds, so about ten minutes
 const str = (description) => ({ type: 'string', description });
 // The send helper moved between OpenClaw versions: channel-outbound is the current home, the other is 2026.5.
 const sender = () => import('openclaw/plugin-sdk/channel-outbound').catch(() => import('openclaw/plugin-sdk/channel-message-runtime'));
@@ -47,8 +48,10 @@ export default definePluginEntry({
     const now = () => Date.now() + shared.clockShift;
 
     // ---- messages Hush sends by itself ----
-    const flush = async () => {
-      for (const m of open().takeOutbox()) {
+    // A message stays in the saved outbox until it is sent. One that fails is tried again every 15 seconds.
+    const deliver = async () => {
+      const { outbox } = open();
+      for (const m of [...outbox]) {
         const person = config.people.find((p) => p.id === m.to);
         const account = person?.accounts?.[0] ?? `hush:${m.to}`;
         const at = account.indexOf(':');
@@ -59,11 +62,25 @@ export default definePluginEntry({
             const { sendDurableMessageBatch } = await sender();
             own.add(`${channel}|${to}|${m.text}`);
             const r = await sendDurableMessageBatch({ cfg: api.runtime.config.current(), channel, to, payloads: [{ text: m.text }] });
-            if (r.status !== 'sent') throw new Error(`${r.status} ${r.error?.message ?? r.reason ?? ''}`);
+            if (r.status === 'failed') throw new Error(`${r.error?.message ?? r.reason ?? 'failed'}`);
+            if (r.status !== 'sent') api.logger.warn(`hush: message to ${m.to} on ${channel} may not have arrived: ${r.status} ${r.error?.message ?? r.reason ?? ''}`); // trying again could send it twice
           }
-        } catch (err) { api.logger.warn(`hush: could not send to ${m.to} on ${channel}: ${err.message}`); }
+        } catch (err) {
+          m.tries = (m.tries ?? 0) + 1;
+          if (m.tries < MAX_TRIES) { api.logger.warn(`hush: could not send to ${m.to} on ${channel}, will try again: ${err.message}`); continue; }
+          api.logger.error(`hush: GAVE UP sending a message to ${m.to} on ${channel} after ${m.tries} tries: ${err.message}`);
+        }
+        if (outbox.includes(m)) outbox.splice(outbox.indexOf(m), 1);
+        save();
       }
       save();
+    };
+    // One at a time and in order, but nobody's reply waits for it. If Asha's booking waited while Ravi was being
+    // warned about a clash, her late reply would tell her there is something to clash with.
+    const flush = () => {
+      save();
+      shared.sending = (shared.sending ?? Promise.resolve()).then(deliver).catch((err) => api.logger.warn(`hush: ${err.message}`));
+      return shared.sending;
     };
 
     // Live previews show the model's draft and tool names before Hush can check them, so they must be off.
@@ -101,7 +118,7 @@ export default definePluginEntry({
         if (readers.length === 1 && coming !== undefined && open().offers(readers[0], readers, now()).answer) {
           const result = open().answer(readers[0], readers, { coming }, now());
           said.set(key, { texts: [result.text], sent: true });
-          await flush();
+          flush();
           return { content: result.text };
         }
         if (asksAboutSecrets(asked.get(key)) && !open().openSurprises(readers, now()).length) return { content: STANDING };
@@ -138,7 +155,7 @@ export default definePluginEntry({
           // A small model sometimes "adds" what it was only asked about.
           if (isPlainQuestion(asked.get(ctx.sessionKey))) return { content: [{ type: 'text', text: 'NOT DONE. That was a question, so nothing was changed. Answer it from the HOUSE LIST.' }], details: {} };
           const result = run(open(), args ?? {}, now());
-          await flush();
+          flush(); // not awaited, see above
           said.set(ctx.sessionKey, { texts: [...(said.get(ctx.sessionKey)?.texts ?? []), result.text], sent: false });
           return { content: [{ type: 'text', text: `${result.ok ? 'DONE' : 'NOT DONE'}. Tell the person: ${result.text}` }], details: {} };
         },

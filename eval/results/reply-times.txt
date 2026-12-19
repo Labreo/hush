@@ -1,0 +1,40 @@
+How long Asha's booking took to answer, in ms, over the party (clash) and on a free day (free). Pairs share a column.
+node eval/telegram.js http://127.0.0.1:11555 time 8, with eval/scripted-model.js as the model. December 19, 2026.
+
+Before the fix, OpenClaw 2026.5.12
+TIME warning takes 0 ms | clash 353.5 ms | no clash 339 ms | median paired difference 15 ms (-5 to 31) | 8 pairs
+  clash 355 349 349 356 346 372 357 352
+  free  337 335 345 340 338 341 362 321
+TIME warning takes 500 ms | clash 898 ms | no clash 361.5 ms | median paired difference 523.5 ms (377 to 1739) | 8 pairs
+  clash 878 893 882 901 937 932 895 2095
+  free  355 346 358 365 508 555 433 356
+TIME warning takes 2000 ms | clash 2454.5 ms | no clash 413.5 ms | median paired difference 2020.5 ms (1204 to 2177) | 8 pairs
+  clash 2396 2457 2455 2597 2539 2454 2404 2403
+  free  381 337 429 420 1335 373 549 407
+
+After the fix, OpenClaw 2026.5.12
+TIME warning takes 0 ms | clash 348 ms | no clash 345 ms | median paired difference 1.5 ms (-99 to 11) | 8 pairs
+  clash 343 348 350 349 350 339 348 345
+  free  360 341 449 410 339 335 349 339
+TIME warning takes 500 ms | clash 340 ms | no clash 339.5 ms | median paired difference 0.5 ms (-7 to 1115) | 8 pairs
+  clash 339 342 341 345 337 339 338 1461
+  free  346 341 337 333 337 339 340 346
+TIME warning takes 2000 ms | clash 343.5 ms | no clash 357.5 ms | median paired difference -5.5 ms (-859 to 11) | 8 pairs
+  clash 336 341 347 346 352 366 338 334
+  free  364 351 336 364 1211 367 330 334
+
+After the fix, OpenClaw 2026.12.14
+TIME warning takes 0 ms | clash 187.5 ms | no clash 205.5 ms | median paired difference 2.5 ms (-190 to 47) | 8 pairs
+  clash 212 179 174 188 171 187 206 290
+  free  180 240 177 231 163 170 396 243
+TIME warning takes 500 ms | clash 345.5 ms | no clash 414.5 ms | median paired difference -63.5 ms (-590 to 19) | 8 pairs
+  clash 802 467 416 255 343 348 309 294
+  free  1392 530 445 394 328 412 290 417
+TIME warning takes 2000 ms | clash 347 ms | no clash 420 ms | median paired difference -72 ms (-201 to 2) | 8 pairs
+  clash 426 265 348 266 348 348 319 346
+  free  424 466 420 406 386 420 327 420
+
+Repeat of the last row, OpenClaw 2026.12.14
+TIME warning takes 2000 ms | clash 351.5 ms | no clash 258.5 ms | median paired difference -39.5 ms (-157 to 232) | 12 pairs
+  clash 350 382 438 408 219 496 190 455 353 227 189 203
+  free  392 486 595 450 256 373 261 223 227 172 241 229
